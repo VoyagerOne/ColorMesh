@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ColorMesh</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#e9eef2;--panel:#fff;--ink:#1b2430;--muted:#5d6b7a;--line:#1b2430;--cell:#fff;--red:#e8202a;--blue:#1f6fe0;--green:#1c9a55;--yellow:#e8a900;--wall:#9a9fa6;--grid:#a3abb4;--purple:#7a2272;--orange:#f07a1a;--black:#101216;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10161d;--panel:#1a222c;--ink:#e8edf2;--muted:#93a1b0;--line:#6d7c8c;--cell:#222c38;--grid:#4d5b69}}
+:root[data-theme="dark"]{--bg:#10161d;--panel:#1a222c;--ink:#e8edf2;--muted:#93a1b0;--line:#6d7c8c;--cell:#222c38;--grid:#4d5b69}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Sora,system-ui,-apple-system,"Segoe UI",sans-serif;display:flex;justify-content:center}
+main{width:100%;max-width:520px;padding:20px 16px 40px}
+h1{margin:0 0 4px;font-size:2rem;font-weight:800;letter-spacing:-.02em}
+h1 span{background:linear-gradient(90deg,var(--red),var(--purple),var(--blue));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent}
+.sub{margin:16px 0 14px;color:var(--muted);font-size:1rem}
+.levels{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:12px}
+.lv{position:relative;aspect-ratio:1;font:inherit;font-size:1.8rem;font-weight:800;border:2px solid var(--line);background:var(--panel);color:var(--ink);border-radius:8px;cursor:pointer;padding:0}
+.lv:hover{background:var(--ink);color:var(--bg)}
+.devnote{margin:18px 0 0;font-size:.85rem;color:var(--muted)}
+.devnote p{margin:0 0 10px}
+#title{user-select:none;cursor:default}
+.lv:disabled{cursor:not-allowed;opacity:.4;border-style:dashed;background:transparent;color:var(--muted)}
+.lv:disabled:hover{background:transparent;color:var(--muted)}
+.lv.done{border-color:var(--green)}
+.lv.done::after{content:"\2713";position:absolute;top:4px;right:8px;font-size:.95rem;color:var(--green)}
+.bar{display:flex;align-items:center;gap:14px;margin:14px 0 12px}
+.act.back{margin-left:0}
+.lvl{font-weight:800;font-size:1.15rem}
+.lv:focus-visible,.sw:focus-visible,.cell:focus-visible,.act:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.hint{background:var(--panel);border:1px solid var(--line);padding:10px 12px;font-size:.9rem;line-height:1.45;margin-bottom:14px;border-radius:4px}
+.board{display:grid;gap:0;width:100%;user-select:none;touch-action:manipulation}
+.cell.t{border-top:1px solid var(--grid)}
+.cell.l{border-left:1px solid var(--grid)}
+.cell{aspect-ratio:1;border:0;border-right:1px solid var(--grid);border-bottom:1px solid var(--grid);background:var(--cell);cursor:pointer;padding:0;margin:0 0 0 0;border-radius:0}
+.clue{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-weight:600;font-size:clamp(.9rem,4.5vw,1.3rem)}
+.clue.col{justify-content:flex-end;padding-bottom:6px}
+.clue.row{padding-left:8px;flex-direction:row;justify-content:flex-start;gap:8px}
+.clue .done{opacity:.28}
+.tray{display:flex;gap:12px;align-items:center;margin-top:18px}
+.sw{width:56px;height:56px;border:2px solid var(--line);border-radius:4px;cursor:pointer;padding:0}
+.sw[aria-pressed="true"]{outline:3px solid var(--ink);outline-offset:3px}
+.act{font:inherit;margin-left:auto;padding:8px 14px;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:6px;cursor:pointer}
+.win{min-height:2.2rem;margin-bottom:8px;font-weight:800;font-size:1.4rem;color:var(--green);display:flex;align-items:center;gap:14px}
+.win button{font:inherit;font-size:.95rem;font-weight:600;padding:6px 12px;border:0;background:var(--ink);color:var(--bg);border-radius:6px;cursor:pointer}
+.win button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.msg{min-height:3em;margin-top:16px;font-weight:600}
+.msg button{font:inherit;margin-left:10px;padding:6px 12px;border:0;background:var(--ink);color:var(--bg);border-radius:6px;cursor:pointer}
+</style>
+</head>
+<body>
+<main>
+<h1 id="title"><span>ColorMesh</span></h1>
+<section id="menu">
+<p class="sub">Choose a level</p>
+<div class="levels" id="levels"></div>
+<div class="devnote" id="devnote" hidden>
+<p>Developer mode: all levels unlocked. Triple-click the title to turn off.</p>
+<button class="act back" id="reset">Reset progress</button>
+</div>
+</section>
+<section id="game" hidden>
+<div class="bar"><button class="act back" id="back">&larr; Levels</button><span class="lvl" id="lvl"></span></div>
+<div class="hint" id="hint"></div>
+<div class="win" id="win" aria-live="polite"></div>
+<div class="board" id="board"></div>
+<div class="tray" id="tray"></div>
+<div class="msg" id="msg" aria-live="polite"></div>
+</section>
+</main>
+<script>
+// Row clues only. A number = exact count of that color in the row. "?" = one or more. No clue = none of that color.
+// "given" blocks are locked. Each color must form one unbroken path that starts and ends on the edge. Every level has exactly one solution.
+var Q="?";
+var LEVELS=[
+ {name:"Level 1",size:5,colors:["red"],given:{},
+  hint:"Create a red path. The number to the right shows how many blocks to use. Rows with no number stay empty.",
+  rows:{red:[null,null,5,null,null]}},
+ {name:"Level 2",size:5,colors:["red"],given:{red:[[1,3],[2,0]]},
+  hint:"A red ? means that row uses 1 or more blocks. The path must be one unbroken line that starts and ends at the edge. Placed blocks are locked.",
+  rows:{red:[null,Q,1,null,null]}},
+ {name:"Level 3",size:5,colors:["red","blue"],given:{},walls:[[0,0],[2,2]],
+  hint:"A path must not branch off. Gray blocks are walls.",
+  rows:{red:[null,null,4,3,null],blue:[1,5,null,null,null]}},
+ {name:"Level 4",size:5,colors:["red","blue","purple"],given:{blue:[[0,2]]},
+  hint:"If 2 paths intersect, they mix and create a new color. Red + blue = purple. Tap the purple swatch to mark where they cross.",
+  rows:{red:[null,null,4,null,null],blue:[1,1,null,1,1],purple:[null,null,1,null,null]}},
+ {name:"Level 5",size:5,colors:["red","blue","purple"],given:{blue:[[1,3]]},
+  hint:"Use everything so far. A red ? means 1 or more red blocks, and the purple block is where the paths cross.",
+  rows:{red:[null,null,null,Q,null],blue:[1,1,1,null,1],purple:[null,null,null,1,null]}},
+ {name:"Level 6",size:5,colors:["red","blue","purple"],given:{blue:[[0,4]]},walls:[[3,3],[4,1]],
+  hint:"",
+  rows:{red:[2,null,null,null,3],blue:[2,null,null,2,null],purple:[1,1,1,1,null]}}
+];
+// Primary colors draw paths. Mixed colors mark blocks where paths cross, and count toward every path they contain.
+var MIX={purple:["red","blue"],green:["blue","yellow"],orange:["red","yellow"],black:["red","blue","yellow"]};
+var HEX={orange:"var(--orange)",black:"var(--black)",purple:"var(--purple)",wall:"var(--wall)",red:"var(--red)",blue:"var(--blue)",green:"var(--green)",yellow:"var(--yellow)"};
+var cur=0,grid=[],locked=[],pick="red",solved=false;
+var $=function(id){return document.getElementById(id)};
+
+function load(i){
+  cur=i;var L=LEVELS[i];solved=false;
+  grid=[];locked=[];
+  for(var r=0;r<L.size;r++){grid.push(new Array(L.size).fill(null));locked.push(new Array(L.size).fill(false));}
+  (L.walls||[]).forEach(function(w){locked[w[0]][w[1]]=true;grid[w[0]][w[1]]="wall";});
+  L.colors.forEach(function(c){(L.given[c]||[]).forEach(function(g){grid[g[0]][g[1]]=c;locked[g[0]][g[1]]=true;});});
+  pick=L.colors[0];
+  $("hint").textContent=L.hint;$("hint").hidden=!L.hint;$("msg").textContent="";$("win").textContent="";
+  $("lvl").textContent=L.name;
+  $("menu").hidden=true;$("game").hidden=false;
+  drawTray();drawBoard();
+}
+var doneSet={};
+try{doneSet=JSON.parse(localStorage.getItem("colormesh-done-v2")||"{}")||{}}catch(e){doneSet={}}
+function saveDone(){try{localStorage.setItem("colormesh-done-v2",JSON.stringify(doneSet))}catch(e){}}
+// Developer shortcut: triple-click the title (or add #dev to the address) to unlock every level. Repeat to turn it off.
+var ALLOW_DEV=false;
+var dev=false;
+if(ALLOW_DEV){
+  try{dev=localStorage.getItem("colormesh-dev")==="1"}catch(e){}
+  if(location.hash==="#dev")dev=true;
+}
+function setDev(v){dev=v;try{localStorage.setItem("colormesh-dev",v?"1":"0")}catch(e){}showMenu()}
+$("reset").onclick=function(){doneSet={};saveDone();showMenu()};
+$("title").addEventListener("click",function(e){if(ALLOW_DEV&&e.detail===3)setDev(!dev)});
+function showMenu(){
+  $("game").hidden=true;$("menu").hidden=false;
+  $("devnote").hidden=!dev;
+  var w=$("levels");w.innerHTML="";
+  LEVELS.forEach(function(L,i){
+    var open=dev||i===0||doneSet[i-1]||doneSet[i];
+    var b=document.createElement("button");b.className="lv"+(doneSet[i]?" done":"")+(open?"":" locked");
+    b.textContent=i+1;b.setAttribute("aria-label",L.name+(doneSet[i]?", solved":open?"":", locked. Solve the previous level to unlock"));
+    if(open)b.onclick=function(){load(i)};else b.disabled=true;
+    w.appendChild(b);
+  });
+}
+$("back").onclick=showMenu;
+function drawTray(){
+  var L=LEVELS[cur],t=$("tray");t.innerHTML="";
+  L.colors.forEach(function(c){
+    var b=document.createElement("button");b.className="sw";b.style.background=HEX[c];
+    b.setAttribute("aria-label",c+" block");b.setAttribute("aria-pressed",c===pick);
+    b.onclick=function(){pick=c;drawTray()};t.appendChild(b);
+  });
+  var a=document.createElement("button");a.className="act";a.textContent="Clear board";
+  a.onclick=function(){load(cur)};t.appendChild(a);
+}
+function rowCount(c,r){var n=0;for(var k=0;k<grid.length;k++)if(grid[r][k]===c)n++;return n}
+function rowOk(L,c,r){
+  var cl=L.rows[c]?L.rows[c][r]:null,n=rowCount(c,r);
+  if(cl===null||cl===undefined)return n===0;
+  return cl===Q?n>=1:n===cl;
+}
+function clueEl(L,r){
+  var w=document.createElement("div");w.className="clue row";
+  L.colors.forEach(function(c){
+    var cl=L.rows[c]?L.rows[c][r]:null;
+    if(cl===null||cl===undefined)return;
+    var s=document.createElement("span");s.textContent=cl;s.style.color=HEX[c];
+    if(cl!==Q&&rowOk(L,c,r))s.className="done";
+    w.appendChild(s);
+  });
+  return w;
+}
+function drawBoard(){
+  var L=LEVELS[cur],s=L.size,b=$("board");b.innerHTML="";
+  b.style.gridTemplateColumns="repeat("+s+",1fr) minmax(2.2em,.6fr)";
+  for(var r=0;r<s;r++){
+    for(var c=0;c<s;c++){
+      var d=document.createElement("button");d.className="cell"+(r===0?" t":"")+(c===0?" l":"");
+      var v=grid[r][c];if(v)d.style.background=HEX[v];
+      if(locked[r][c]&&v!=="wall"){d.style.boxShadow="inset 0 0 0 4px var(--cell)";d.setAttribute("aria-disabled","true");}
+      d.setAttribute("aria-label","row "+(r+1)+" column "+(c+1)+(v?", "+v:", empty")+(locked[r][c]?", locked":""));
+      d.onclick=(function(r,c){return function(){place(r,c)}})(r,c);
+      b.appendChild(d);
+    }
+    b.appendChild(clueEl(L,r));
+  }
+}
+function place(r,c){
+  if(solved||locked[r][c])return;
+  grid[r][c]=(grid[r][c]===pick)?null:pick;
+  drawBoard();check();
+}
+// One unbroken path: no branches, two ends, both on the edge, all blocks connected.
+function isPath(col){
+  var s=grid.length,cells=[];
+  for(var r=0;r<s;r++)for(var c=0;c<s;c++){var g=grid[r][c];if(g===col||(MIX[g]&&MIX[g].indexOf(col)>=0))cells.push([r,c]);}
+  if(cells.length<2)return false;
+  var key=function(r,c){return r+","+c},set={};cells.forEach(function(p){set[key(p[0],p[1])]=1});
+  var D=[[1,0],[-1,0],[0,1],[0,-1]],ends=[];
+  var nb=function(p){return D.map(function(d){return [p[0]+d[0],p[1]+d[1]]}).filter(function(q){return set[key(q[0],q[1])]})};
+  for(var i=0;i<cells.length;i++){
+    var n=nb(cells[i]).length;
+    if(n>2||n===0)return false;
+    if(n===1)ends.push(cells[i]);
+  }
+  if(ends.length!==2)return false;
+  for(var e=0;e<2;e++){var p=ends[e];if(!(p[0]===0||p[1]===0||p[0]===s-1||p[1]===s-1))return false;}
+  var seen={},st=[ends[0]];seen[key(ends[0][0],ends[0][1])]=1;var cnt=1;
+  while(st.length){var cu=st.pop();nb(cu).forEach(function(q){var k=key(q[0],q[1]);if(!seen[k]){seen[k]=1;cnt++;st.push(q)}})}
+  return cnt===cells.length;
+}
+function check(){
+  var L=LEVELS[cur],ok=true;
+  L.colors.forEach(function(c){
+    for(var r=0;r<L.size;r++)if(!rowOk(L,c,r))ok=false;
+    if(ok&&!MIX[c]&&!isPath(c))ok=false;
+  });
+  if(!ok)return;
+  solved=true;doneSet[cur]=true;saveDone();
+  var w=$("win");w.textContent="";
+  var t=document.createElement("span");t.textContent="Solved!";w.appendChild(t);
+  var m=$("msg");m.textContent="";
+  if(cur<LEVELS.length-1){var b=document.createElement("button");b.textContent="Next level";b.onclick=function(){load(cur+1)};w.appendChild(b);}
+  else m.textContent="That’s every level so far.";
+}
+showMenu();
+</script>
+</body>
+</html>
