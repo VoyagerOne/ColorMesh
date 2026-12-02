@@ -9,6 +9,6 @@ A logic puzzle game about colored paths. Fill each row to match its clues:
 - Where a red path and a blue path cross, the block turns purple.
 - Gray blocks are walls.
 
-Play it at: https://VoyagerOne.github.io/colormesh/
+Play it at: https://YOUR-USERNAME.github.io/colormesh/
 
 Everything is in `index.html`, with no build step. Progress is saved in the player's browser.
