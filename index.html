@@ -159,7 +159,11 @@ var LEVELS=[
   rows:{red:[3,1,null,2,null],blue:[null,null,3,1,3],purple:[null,null,1,1,null]}},
  {name:"Level 8",title:"Follow the Yellow Brick Road",size:7,colors:["yellow"],given:{yellow:[[0,0],[6,6]]},
   walls:[[2,4],[3,1],[3,4],[4,3],[5,6],[6,3]],hint:"",
-  rows:{yellow:[2,4,4,4,4,3,6]}}
+  rows:{yellow:[2,4,4,4,4,3,6]}},
+ {name:"Level 9",title:"Green Thumb",size:5,colors:["blue","yellow","green"],given:{blue:[[3,0],[3,4]],yellow:[[4,1],[4,3]]},hint:"",
+  rows:{blue:[null,null,null,2,null],yellow:[null,null,null,null,2],green:[3,2,2,2,null]}},
+ {name:"Level 10",title:"Meet me in the middle",size:5,colors:["red","blue","yellow","black"],given:{red:[[0,0],[4,4]],yellow:[[0,2]],black:[[2,2]]},hint:"Where all three colors cross, the path turns black.",
+  rows:{red:[1,1,2,2,1],blue:[1,1,2,null,1],yellow:[1,1,null,2,1],black:[null,null,1,1,null]}}
 ];
 // Primary colors draw paths. Mixed colors mark blocks where paths cross, and count toward every path they contain.
 var MIX={purple:["red","blue"],green:["blue","yellow"],orange:["red","yellow"],black:["red","blue","yellow"]};
