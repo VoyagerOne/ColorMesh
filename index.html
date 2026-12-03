@@ -140,7 +140,7 @@ var HEX={orange:"var(--orange)",black:"var(--black)",purple:"var(--purple)",wall
 var cur=0,grid=[],locked=[],pick="red",solved=false;
 var $=function(id){return document.getElementById(id)};
 
-function load(i){
+function load(i,fresh){
   cur=i;var L=LEVELS[i];solved=false;
   grid=[];locked=[];
   for(var r=0;r<L.size;r++){grid.push(new Array(L.size).fill(null));locked.push(new Array(L.size).fill(false));}
@@ -150,7 +150,14 @@ function load(i){
   $("hint").textContent=L.hint;$("hint").hidden=!L.hint;$("msg").textContent="";$("win").textContent="";
   $("lvl").textContent=(i+1)+(L.title?" - "+L.title:"");
   $("menu").hidden=true;$("game").hidden=false;
+  // Revisiting a solved level shows the player's saved solution (it is only used if it still solves the level).
+  var sv=(!fresh&&doneSet[i])?sols[i]:null;
+  if(sv&&sv.length===L.size&&sv.every(function(row){return row&&row.length===L.size})){
+    var base=grid;grid=sv.map(function(row){return row.slice()});
+    if(isSolved())solved=true;else grid=base;
+  }
   drawTray();drawBoard();
+  if(solved)showSolved(true);
 }
 // Victory sound: a short synthesized fanfare (no audio files). The Sound button mutes it, and the choice is remembered.
 var muted=false,actx=null;
@@ -209,6 +216,9 @@ function playWin(){
 }
 var doneSet={};
 try{doneSet=JSON.parse(localStorage.getItem("colormesh-done-v2")||"{}")||{}}catch(e){doneSet={}}
+var sols={};
+try{sols=JSON.parse(localStorage.getItem("colormesh-sols-v1")||"{}")||{}}catch(e){sols={}}
+function saveSols(){try{localStorage.setItem("colormesh-sols-v1",JSON.stringify(sols))}catch(e){}}
 function saveDone(){try{localStorage.setItem("colormesh-done-v2",JSON.stringify(doneSet))}catch(e){}}
 // Developer shortcut: triple-click the title (or add #dev to the address) to unlock every level. Repeat to turn it off.
 var ALLOW_DEV=false;
@@ -218,7 +228,7 @@ if(ALLOW_DEV){
   if(location.hash==="#dev")dev=true;
 }
 function setDev(v){dev=v;try{localStorage.setItem("colormesh-dev",v?"1":"0")}catch(e){}showMenu()}
-$("reset").onclick=function(){doneSet={};saveDone();showMenu()};
+$("reset").onclick=function(){doneSet={};saveDone();sols={};saveSols();showMenu()};
 $("title").addEventListener("click",function(e){if(ALLOW_DEV&&e.detail===3)setDev(!dev)});
 function showMenu(){
   $("game").hidden=true;$("menu").hidden=false;
@@ -243,7 +253,7 @@ function drawTray(){
     b.onclick=function(){pick=c;drawTray()};t.appendChild(b);
   });
   var a=document.createElement("button");a.className="act";a.textContent="Clear board";
-  a.onclick=function(){load(cur)};t.appendChild(a);
+  a.onclick=function(){delete sols[cur];saveSols();load(cur,true)};t.appendChild(a);
 }
 function rowCount(c,r){var n=0;for(var k=0;k<grid.length;k++)if(grid[r][k]===c)n++;return n}
 function rowOk(L,c,r){
@@ -380,19 +390,28 @@ function celebrate(){
     setTimeout(function(){if(box.parentNode)box.parentNode.removeChild(box)},2600);
   }catch(e){}
 }
-function check(){
+function isSolved(){
   var L=LEVELS[cur],ok=true;
   L.colors.forEach(function(c){
     for(var r=0;r<L.size;r++)if(!rowOk(L,c,r))ok=false;
     if(ok&&!MIX[c]&&!isPath(c))ok=false;
   });
-  if(!ok)return;
-  solved=true;doneSet[cur]=true;saveDone();playWin();buzz();
+  return ok;
+}
+function showSolved(restored){
   var w=$("win");w.textContent="";
   var t=document.createElement("span");t.textContent="Solved!";w.appendChild(t);
   var m=$("msg");m.textContent="";
   if(cur<LEVELS.length-1){var b=document.createElement("button");b.textContent="Next level";b.onclick=function(){load(cur+1)};w.appendChild(b);}
   else m.textContent="That’s every level so far.";
+  if(restored)m.textContent=(m.textContent?m.textContent+" ":"")+"Tap Clear board to play it again.";
+}
+function check(){
+  if(!isSolved())return;
+  solved=true;doneSet[cur]=true;saveDone();
+  sols[cur]=grid.map(function(row){return row.slice()});saveSols();
+  playWin();buzz();
+  showSolved(false);
   celebrate();
 }
 showMenu();
