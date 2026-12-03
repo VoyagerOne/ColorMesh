@@ -6,10 +6,10 @@
 <title>ColorMesh</title>
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;800&family=Orbitron:wght@600;800&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#e9eef2;--panel:#fff;--ink:#1b2430;--muted:#5d6b7a;--line:#1b2430;--cell:#fff;--red:#e8202a;--blue:#1f6fe0;--green:#1c9a55;--yellow:#f2d200;--wall:#9a9fa6;--grid:#a3abb4;--purple:#7a2272;--orange:#f28a12;--black:#101216;
+:root{--blkfg:var(--black);--blkbg:transparent;--blkring:transparent;--bg:#e9eef2;--panel:#fff;--ink:#1b2430;--muted:#5d6b7a;--line:#1b2430;--cell:#fff;--red:#e8202a;--blue:#1f6fe0;--green:#1c9a55;--yellow:#f2d200;--wall:#9a9fa6;--grid:#a3abb4;--purple:#7a2272;--orange:#f28a12;--black:#101216;
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10161d;--panel:#1a222c;--ink:#e8edf2;--muted:#93a1b0;--line:#6d7c8c;--cell:#222c38;--grid:#4d5b69}}
-:root[data-theme="dark"]{--bg:#10161d;--panel:#1a222c;--ink:#e8edf2;--muted:#93a1b0;--line:#6d7c8c;--cell:#222c38;--grid:#4d5b69}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10161d;--panel:#1a222c;--ink:#e8edf2;--muted:#93a1b0;--line:#6d7c8c;--cell:#222c38;--grid:#4d5b69;--blkfg:#fff;--blkbg:#000;--blkring:rgba(255,255,255,.6)}}
+:root[data-theme="dark"]{--bg:#10161d;--panel:#1a222c;--ink:#e8edf2;--muted:#93a1b0;--line:#6d7c8c;--cell:#222c38;--grid:#4d5b69;--blkfg:#fff;--blkbg:#000;--blkring:rgba(255,255,255,.6)}
 *{box-sizing:border-box}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:Sora,system-ui,-apple-system,"Segoe UI",sans-serif;display:flex;justify-content:center}
@@ -86,6 +86,8 @@ h1 span{background:linear-gradient(90deg,var(--red),var(--purple),var(--blue));-
 .mini i{aspect-ratio:1;background:var(--cell);border:1px solid var(--grid);border-radius:3px;display:block}
 .mini i.w{background:var(--wall)}
 #edcode{width:100%;font:12px/1.4 ui-monospace,Menlo,monospace;margin-top:8px;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:8px}
+.clue .bk{color:var(--blkfg);background:var(--blkbg);border-radius:6px;padding:0 5px;box-shadow:0 0 0 1px var(--blkring)}
+.sw.bk,.trk .nd.bk{box-shadow:0 0 0 1.5px var(--blkring)}
 </style>
 </head>
 <body>
@@ -281,7 +283,7 @@ $("back").onclick=function(){if(testing){testing=false;LEVELS.pop();openEditor()
 function drawTray(){
   var L=LEVELS[cur],t=$("tray");t.innerHTML="";t.className="tray"+(L.colors.length>4?" many":"");
   L.colors.forEach(function(c){
-    var b=document.createElement("button");b.className="sw";b.style.background=HEX[c];
+    var b=document.createElement("button");b.className="sw"+(c==="black"?" bk":"");b.style.background=HEX[c];
     b.setAttribute("aria-label",c+" block");b.setAttribute("aria-pressed",c===pick);
     b.onclick=function(){pick=c;drawTray()};t.appendChild(b);
   });
@@ -299,7 +301,7 @@ function clueEl(L,r){
   L.colors.forEach(function(c){
     var cl=L.rows[c]?L.rows[c][r]:null;
     if(cl===null||cl===undefined)return;
-    var s=document.createElement("span");s.textContent=cl;s.style.color=HEX[c];
+    var s=document.createElement("span");s.textContent=cl;if(c==="black")s.className="bk";else s.style.color=HEX[c];
     if(cl!==Q&&rowOk(L,c,r))s.className="done";
     w.appendChild(s);
   });
@@ -418,7 +420,7 @@ function buildLinks(){
 function track(r,c,v){
   var t=document.createElement("span"),m=mem(v),mixed=m.length>1;
   t.className="trk"+(mixed?" mx":"");
-  var n=document.createElement("i");n.className="nd";n.style.background=HEX[v];t.appendChild(n);
+  var n=document.createElement("i");n.className="nd"+(v==="black"?" bk":"");n.style.background=HEX[v];t.appendChild(n);
   var has={};
   [["u",-1,0],["d",1,0],["l",0,-1],["r",0,1]].forEach(function(d){
     var rr=r+d[1],cc=c+d[2];
@@ -644,7 +646,7 @@ function edDraw(){
     var w=document.createElement("div");w.className="clue row";
     cols.forEach(function(col){
       var n=edCount(col,r);if(!n)return;
-      var s=document.createElement("span");s.textContent=ed.q[col+r]?Q:n;s.style.color=HEX[col];s.style.cursor="pointer";s.title="Tap to switch between the exact number and ?";
+      var s=document.createElement("span");s.textContent=ed.q[col+r]?Q:n;if(col==="black")s.className="bk";else s.style.color=HEX[col];s.style.cursor="pointer";s.title="Tap to switch between the exact number and ?";
       s.onclick=function(){ed.q[col+r]=!ed.q[col+r];edChanged()};
       w.appendChild(s);
     });
@@ -655,7 +657,7 @@ function edDraw(){
 function edTray(){
   var t=$("edtray");t.innerHTML="";t.className="tray many";
   ED_ORDER.concat(["wall","erase"]).forEach(function(k){
-    var b=document.createElement("button");b.className="sw"+(k==="erase"?" er":"");
+    var b=document.createElement("button");b.className="sw"+(k==="erase"?" er":"")+(k==="black"?" bk":"");
     if(k!=="erase")b.style.background=HEX[k];
     b.setAttribute("aria-label",k==="erase"?"eraser":k+" block");b.setAttribute("aria-pressed",String(ed.tool===k));
     if(k==="erase")b.textContent="×";
