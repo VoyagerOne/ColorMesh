@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>ColorMesh</title>
-<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;800&family=Orbitron:wght@600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;800&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet">
 <style>
 :root{--blkfg:var(--black);--blkbg:transparent;--blkring:transparent;--bg:#e9eef2;--panel:#fff;--ink:#1b2430;--muted:#5d6b7a;--line:#1b2430;--cell:#fff;--red:#e8202a;--blue:#1f6fe0;--green:#1c9a55;--yellow:#f2d200;--wall:#9a9fa6;--grid:#a3abb4;--purple:#7a2272;--orange:#f28a12;--black:#101216;
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -25,7 +25,7 @@ h1 span{background:linear-gradient(90deg,var(--red),var(--purple),var(--blue));-
 .rules li{margin:6px 0}
 #rulesbtn[aria-expanded="true"]{background:var(--ink);color:var(--bg)}
 .levels{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:12px}
-.lv{position:relative;aspect-ratio:1;font:inherit;font-family:Orbitron,Sora,system-ui,sans-serif;font-size:1.6rem;font-weight:800;border:2px solid var(--line);background:var(--panel);color:var(--ink);border-radius:8px;cursor:pointer;padding:0}
+.lv{position:relative;aspect-ratio:1;font:inherit;font-family:Rajdhani,Sora,system-ui,sans-serif;font-size:1.9rem;font-weight:700;border:2px solid var(--line);background:var(--panel);color:var(--ink);border-radius:8px;cursor:pointer;padding:0}
 .lv{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
 .lv .n{line-height:1}
 .lv .t{font-family:Sora,system-ui,sans-serif;font-size:.72rem;font-weight:600;line-height:1.2;padding:0 8px;text-align:center;opacity:.75}
@@ -57,10 +57,11 @@ h1 span{background:linear-gradient(90deg,var(--red),var(--purple),var(--blue));-
 .trk .pg{z-index:2;left:38%;top:38%;width:24%;height:24%;border-radius:50%;background:rgba(255,255,255,.92);box-shadow:0 0 0 1px rgba(0,0,0,.12)}
 .confetti{position:absolute;inset:0;pointer-events:none;overflow:visible;z-index:5}
 .confetti i{position:absolute;left:50%;top:50%;width:9px;height:9px;border-radius:2px;opacity:0}
-.clue{font-family:Orbitron,Sora,system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-weight:600;font-size:clamp(.85rem,4vw,1.2rem)}
+.clue{font-family:Rajdhani,Sora,system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-weight:700;font-size:clamp(1rem,4.8vw,1.45rem)}
 .clue.col{justify-content:flex-end;padding-bottom:6px}
 .clue.row{padding-left:8px;flex-direction:row;justify-content:flex-start;gap:6px;white-space:nowrap}
-.clue .done{text-decoration:line-through;text-decoration-thickness:2px}
+.clue span{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;min-width:1.75em;height:1.75em;padding:0 .2em;border:2px solid currentColor;border-radius:999px;line-height:1}
+.clue span.done{border-color:transparent}
 .tray{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:18px}
 .sw{width:56px;height:56px;border:0;border-radius:32%;cursor:pointer;padding:0}
 .tray.many .sw{width:44px;height:44px}
@@ -86,7 +87,8 @@ h1 span{background:linear-gradient(90deg,var(--red),var(--purple),var(--blue));-
 .mini i{aspect-ratio:1;background:var(--cell);border:1px solid var(--grid);border-radius:3px;display:block}
 .mini i.w{background:var(--wall)}
 #edcode{width:100%;font:12px/1.4 ui-monospace,Menlo,monospace;margin-top:8px;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:8px}
-.clue .bk{color:var(--blkfg);background:var(--blkbg);border-radius:6px;padding:0 5px;box-shadow:0 0 0 1px var(--blkring)}
+.clue span.bk{color:var(--blkfg);background:var(--blkbg);border-color:var(--blkfg)}
+.clue span.bk.done{border-color:transparent;background:transparent}
 .sw.bk,.trk .nd.bk{box-shadow:0 0 0 1.5px var(--blkring)}
 </style>
 </head>
@@ -302,7 +304,7 @@ function clueEl(L,r){
     var cl=L.rows[c]?L.rows[c][r]:null;
     if(cl===null||cl===undefined)return;
     var s=document.createElement("span");s.textContent=cl;if(c==="black")s.className="bk";else s.style.color=HEX[c];
-    if(cl!==Q&&rowOk(L,c,r))s.className="done";
+    if(cl!==Q&&rowOk(L,c,r))s.className+=" done";
     w.appendChild(s);
   });
   return w;
