@@ -62,7 +62,7 @@ h1 span{background:linear-gradient(90deg,var(--red),var(--purple),var(--blue));-
 .clue.row{padding-left:8px;flex-direction:row;justify-content:flex-start;gap:6px;white-space:nowrap}
 .clue .done{text-decoration:line-through;text-decoration-thickness:2px}
 .tray{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:18px}
-.sw{width:56px;height:56px;border:2px solid var(--line);border-radius:4px;cursor:pointer;padding:0}
+.sw{width:56px;height:56px;border:0;border-radius:32%;cursor:pointer;padding:0}
 .tray.many .sw{width:44px;height:44px}
 .sw[aria-pressed="true"]{outline:3px solid var(--ink);outline-offset:3px}
 .act{font:inherit;margin-left:auto;padding:8px 14px;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:6px;cursor:pointer}
@@ -71,6 +71,21 @@ h1 span{background:linear-gradient(90deg,var(--red),var(--purple),var(--blue));-
 .win button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 .msg{min-height:3em;margin-top:16px;font-weight:600}
 .msg button{font:inherit;margin-left:10px;padding:6px 12px;border:0;background:var(--ink);color:var(--bg);border-radius:6px;cursor:pointer}
+.edrow{display:flex;gap:12px;align-items:center;margin:6px 0 10px;font-size:.9rem}
+.edrow label{display:flex;gap:6px;align-items:center}.edrow .grow{flex:1}
+.edrow input,.edrow select{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink);min-width:0;width:100%}
+.edrow select{width:auto}
+.edhelp{font-size:.85rem;color:var(--muted);margin:0 0 12px;line-height:1.45}
+.edstatus{font-size:.9rem;margin:12px 0;line-height:1.4}
+.edbtns{display:flex;flex-wrap:wrap;gap:8px}.edbtns .act{margin-left:0}
+.edresult{font-weight:700;margin:12px 0}
+#edgiv[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.sw.er{background:var(--panel);border:2px solid var(--line);font-size:1.6rem;line-height:1;color:var(--ink)}
+#edmini p{font-size:.85rem;color:var(--muted);margin:0 0 6px}
+.mini{display:grid;gap:2px;width:150px;margin-bottom:12px}
+.mini i{aspect-ratio:1;background:var(--cell);border:1px solid var(--grid);border-radius:3px;display:block}
+.mini i.w{background:var(--wall)}
+#edcode{width:100%;font:12px/1.4 ui-monospace,Menlo,monospace;margin-top:8px;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:8px}
 </style>
 </head>
 <body>
@@ -83,7 +98,7 @@ h1 span{background:linear-gradient(90deg,var(--red),var(--purple),var(--blue));-
 <li>Tap a block to fill it with the selected color. Tap it again to erase it.</li>
 <li>The numbers to the right of a row tell you how many blocks of that color the row uses. A <b>?</b> means one or more. If a row shows no number for a color, it has none of that color.</li>
 <li>Each color makes one path. A path is one unbroken line that starts and ends at the edge of the grid.</li>
-<li>A path must go up, down, left or right. It cannot go diagonal, and it cannot branch off.</li>
+<li>A path cannot branch off.</li>
 <li>Gray blocks are walls. Blocks that are already placed are locked.</li>
 <li>Where two paths cross, their colors mix: red + blue = purple, red + yellow = orange, and blue + yellow = green. Place one color on top of the other and the block mixes automatically. Tap a block that already has your color to erase it. A mixed block counts toward both of its paths, and it has its own number.</li>
 <li>Every puzzle has one unique solution. There is no guess work.</li>
@@ -92,7 +107,7 @@ h1 span{background:linear-gradient(90deg,var(--red),var(--purple),var(--blue));-
 <div class="levels" id="levels"></div>
 <div class="devnote" id="devnote" hidden>
 <p>Developer mode: all levels unlocked. Triple-click the title to turn off.</p>
-<button class="act back" id="reset">Reset progress</button>
+<button class="act back" id="reset">Reset progress</button> <button class="act back" id="edopen">Puzzle editor</button>
 </div>
 </section>
 <section id="game" hidden>
@@ -102,6 +117,18 @@ h1 span{background:linear-gradient(90deg,var(--red),var(--purple),var(--blue));-
 <div class="board" id="board"></div>
 <div class="tray" id="tray"></div>
 <div class="msg" id="msg" aria-live="polite"></div>
+</section>
+<section id="editor" hidden>
+<div class="bar"><button class="act back" id="edback">&larr; Levels</button><span class="lvl">Puzzle editor</span></div>
+<div class="edrow"><label>Size <select id="edsize"><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option></select></label><label class="grow">Title <input id="edtitle" type="text" placeholder="Puzzle title"></label></div>
+<p class="edhelp">Paint the finished solution. Turn <b>Given</b> on to lock blocks as starting clues. Clues are worked out for you; tap a clue to switch it to <b>?</b>.</p>
+<div class="board" id="edboard"></div>
+<div class="tray" id="edtray"></div>
+<p class="edstatus" id="edstatus" aria-live="polite"></p>
+<div class="edbtns"><button class="act" id="edcheck">Check uniqueness</button><button class="act" id="edplay">Play test</button><button class="act" id="edcopy">Copy level code</button><button class="act" id="edclear">Clear</button></div>
+<p class="edresult" id="edresult" aria-live="polite"></p>
+<div id="edmini"></div>
+<textarea id="edcode" readonly hidden rows="6"></textarea>
 </section>
 </main>
 <script>
@@ -128,10 +155,10 @@ var LEVELS=[
   hint:"Every Puzzle has one unique solution. There is no guess work.",
   rows:{red:[2,null,null,null,3],blue:[2,null,null,2,null],purple:[1,1,1,1,null]}},
  {name:"Level 7",title:"Links",size:5,colors:["red","blue","purple"],given:{red:[[0,4],[3,4]],blue:[[4,1],[4,3]]},walls:[[4,2]],
-  hint:"A path must go up, down, left or right. It cannot go diagonal.",
+  hint:"",
   rows:{red:[3,1,null,2,null],blue:[null,null,3,1,3],purple:[null,null,1,1,null]}},
  {name:"Level 8",title:"Follow the Yellow Brick Road",size:7,colors:["yellow"],given:{yellow:[[0,0],[6,6]]},
-  walls:[[0,2],[2,4],[3,1],[3,4],[4,3],[5,6],[6,3]],hint:"",
+  walls:[[2,4],[3,1],[3,4],[4,3],[5,6],[6,3]],hint:"",
   rows:{yellow:[2,4,4,4,4,3,6]}}
 ];
 // Primary colors draw paths. Mixed colors mark blocks where paths cross, and count toward every path they contain.
@@ -233,7 +260,7 @@ function setDev(v){dev=v;try{localStorage.setItem("colormesh-dev",v?"1":"0")}cat
 $("reset").onclick=function(){doneSet={};saveDone();sols={};saveSols();showMenu()};
 $("title").addEventListener("click",function(e){if(ALLOW_DEV&&e.detail===3)setDev(!dev)});
 function showMenu(){
-  $("game").hidden=true;$("menu").hidden=false;
+  $("game").hidden=true;$("editor").hidden=true;$("menu").hidden=false;
   $("devnote").hidden=!dev;
   var w=$("levels");w.innerHTML="";
   LEVELS.forEach(function(L,i){
@@ -246,7 +273,7 @@ function showMenu(){
     w.appendChild(b);
   });
 }
-$("back").onclick=showMenu;
+$("back").onclick=function(){if(testing){testing=false;LEVELS.pop();openEditor()}else showMenu()};
 function drawTray(){
   var L=LEVELS[cur],t=$("tray");t.innerHTML="";t.className="tray"+(L.colors.length>4?" many":"");
   L.colors.forEach(function(c){
@@ -540,12 +567,262 @@ function showSolved(restored){
 }
 function check(){
   if(!isSolved())return;
-  solved=true;doneSet[cur]=true;saveDone();
-  sols[cur]=grid.map(function(row){return row.slice()});saveSols();
+  solved=true;
+  if(!testing){doneSet[cur]=true;saveDone();sols[cur]=grid.map(function(row){return row.slice()});saveSols()}
   playWin();buzz();
   showSolved(false);
   celebrate();
 }
+// ---------- Developer puzzle editor ----------
+// Paint the solution, mark some blocks as givens, and the clues are worked out for you. Then check that the puzzle has exactly one solution.
+var testing=false,edToken=0;
+var ED_ORDER=["red","blue","yellow","purple","orange","green","black"];
+var edSt={},ed={size:5,grid:[],given:[],q:{},tool:"red",giv:false,title:""};
+function edBlank(n){var g=[],v=[];for(var r=0;r<n;r++){g.push(new Array(n).fill(null));v.push(new Array(n).fill(false))}return{g:g,v:v}}
+function edInit(){
+  var b=edBlank(ed.size);ed.grid=b.g;ed.given=b.v;ed.q={};
+  try{
+    var s=JSON.parse(localStorage.getItem("colormesh-editor")||"null");
+    if(s&&s.size>=3&&s.size<=9&&s.grid&&s.grid.length===s.size){ed.size=s.size;ed.grid=s.grid;ed.given=s.given;ed.q=s.q||{};ed.title=s.title||""}
+  }catch(e){}
+}
+function edSave(){try{localStorage.setItem("colormesh-editor",JSON.stringify({size:ed.size,grid:ed.grid,given:ed.given,q:ed.q,title:ed.title}))}catch(e){}}
+function edColors(){
+  var used={};
+  ed.grid.forEach(function(row){row.forEach(function(v){if(v&&v!=="wall"){used[v]=1;(MIX[v]||[]).forEach(function(p){used[p]=1})}})});
+  return ED_ORDER.filter(function(c){return used[c]});
+}
+function edCount(col,r){var n=0;ed.grid[r].forEach(function(v){if(v===col)n++});return n}
+function edLevel(){
+  var S=ed.size,cols=edColors(),L={name:"Level "+(LEVELS.length+(testing?0:1)),title:ed.title,size:S,colors:cols,given:{},walls:[],hint:"",rows:{}};
+  cols.forEach(function(c){L.given[c]=[];L.rows[c]=[]});
+  for(var r=0;r<S;r++){
+    for(var c=0;c<S;c++){
+      var v=ed.grid[r][c];
+      if(v==="wall")L.walls.push([r,c]);
+      else if(v&&ed.given[r][c])L.given[v].push([r,c]);
+    }
+    cols.forEach(function(col){var n=edCount(col,r);L.rows[col].push(n===0?null:(ed.q[col+r]?Q:n))});
+  }
+  return L;
+}
+function edCode(L){
+  var g=L.colors.filter(function(c){return L.given[c].length}).map(function(c){return c+":["+L.given[c].map(function(p){return"["+p+"]"}).join(",")+"]"}).join(",");
+  var rows=L.colors.map(function(c){return c+":["+L.rows[c].map(function(v){return v===null?"null":v===Q?"Q":v}).join(",")+"]"}).join(",");
+  return '{name:"'+L.name+'",title:'+JSON.stringify(L.title||"")+',size:'+L.size+',colors:'+JSON.stringify(L.colors)+',given:{'+g+'}'+
+    (L.walls.length?',walls:['+L.walls.map(function(p){return"["+p+"]"}).join(",")+']':'')+',hint:"",\n  rows:{'+rows+'}},';
+}
+function edLocked(){return ed.grid.map(function(row,r){return row.map(function(v,c){return v==="wall"||(!!v&&ed.given[r][c])})})}
+function edStatus(){
+  var L=edLevel(),el=$("edstatus");
+  if(!L.colors.length&&!L.walls.length){el.textContent="Paint the solution on the grid. Clues appear on the right as you go.";return}
+  var bad=[];
+  L.colors.forEach(function(c){if(!MIX[c]&&!isPath(c))bad.push(c)});
+  el.textContent=bad.length
+    ?"Not a valid solution yet: the "+bad.join(", ")+" path must be one unbroken line with both ends on the edge (it may run beside itself, but never branch)."
+    :"This is a valid solution. Press Check uniqueness to see if it is the only one.";
+}
+function edDraw(){
+  var S=ed.size,b=$("edboard");b.innerHTML="";
+  grid=ed.grid;locked=edLocked();st=edSt;buildLinks();
+  b.style.gridTemplateColumns="repeat("+S+",minmax(0,1fr)) minmax(2.2em,max-content)";
+  var cols=edColors();
+  for(var r=0;r<S;r++){
+    for(var c=0;c<S;c++){
+      var d=document.createElement("button");d.className="cell"+(r===0?" t":"")+(c===0?" l":"");
+      var v=ed.grid[r][c];
+      if(v==="wall"){var wt=document.createElement("span");wt.className="trk";var wn=document.createElement("i");wn.className="nd";wn.style.background=HEX.wall;wt.appendChild(wn);d.appendChild(wt)}
+      else if(v)d.appendChild(track(r,c,v));
+      d.setAttribute("aria-label","row "+(r+1)+" column "+(c+1)+(v?", "+v:", empty"));
+      d.tabIndex=-1;
+      b.appendChild(d);
+    }
+    var w=document.createElement("div");w.className="clue row";
+    cols.forEach(function(col){
+      var n=edCount(col,r);if(!n)return;
+      var s=document.createElement("span");s.textContent=ed.q[col+r]?Q:n;s.style.color=HEX[col];s.style.cursor="pointer";s.title="Tap to switch between the exact number and ?";
+      s.onclick=function(){ed.q[col+r]=!ed.q[col+r];edChanged()};
+      w.appendChild(s);
+    });
+    b.appendChild(w);
+  }
+  edStatus();
+}
+function edTray(){
+  var t=$("edtray");t.innerHTML="";t.className="tray many";
+  ED_ORDER.concat(["wall","erase"]).forEach(function(k){
+    var b=document.createElement("button");b.className="sw"+(k==="erase"?" er":"");
+    if(k!=="erase")b.style.background=HEX[k];
+    b.setAttribute("aria-label",k==="erase"?"eraser":k+" block");b.setAttribute("aria-pressed",String(ed.tool===k));
+    if(k==="erase")b.textContent="×";
+    b.onclick=function(){ed.tool=k;edTray()};t.appendChild(b);
+  });
+  var g=document.createElement("button");g.className="act";g.id="edgiv";g.setAttribute("aria-pressed",String(ed.giv));
+  g.textContent=ed.giv?"Given: on":"Given: off";g.onclick=function(){ed.giv=!ed.giv;edTray()};t.appendChild(g);
+}
+function edChanged(){edToken++;$("edmini").innerHTML="";$("edresult").textContent="";$("edcode").hidden=true;edSave();edDraw()}
+// Paint a block with the current tool. A tap on a block that already matches erases it.
+function edApply(r,c,mode){
+  var cur0=ed.grid[r][c],t=ed.tool,want=t==="erase"?null:t;
+  var same=(want===null&&cur0===null)||(want!==null&&cur0===want&&(want==="wall"||ed.given[r][c]===ed.giv));
+  if(mode==="paint"&&same)return false;
+  if(mode==="erase"&&!(cur0===want&&want!==null)&&!(want===null))return false;
+  if(mode==="erase"||(mode==="toggle"&&same)){ed.grid[r][c]=null;ed.given[r][c]=false}
+  else{ed.grid[r][c]=want;ed.given[r][c]=(want&&want!=="wall")?ed.giv:false}
+  // remember the drawing order so a snaking path keeps its shape
+  var nv=ed.grid[r][c];
+  PRIMS.forEach(function(col){var k=col+r+","+c,was=mem(cur0).indexOf(col)>=0,now=mem(nv).indexOf(col)>=0;if(now&&!was)edSt[k]=++stampN;else if(!now)delete edSt[k]});
+  return true;
+}
+function edCell(x,y){
+  var b=$("edboard"),f=b.firstChild;if(!f)return null;
+  var rc=f.getBoundingClientRect(),c=Math.floor((x-rc.left)/rc.width),r=Math.floor((y-rc.top)/rc.height);
+  return(r>=0&&c>=0&&r<ed.size&&c<ed.size)?[r,c]:null;
+}
+(function(){
+  var b=$("edboard"),dr=null;
+  b.addEventListener("pointerdown",function(e){
+    if(e.pointerType==="mouse"&&e.button!==0)return;
+    var rc=edCell(e.clientX,e.clientY);if(!rc)return;e.preventDefault();
+    try{b.setPointerCapture(e.pointerId)}catch(x){}
+    var cur0=ed.grid[rc[0]][rc[1]],t=ed.tool,want=t==="erase"?null:t;
+    var matches=want!==null&&cur0===want&&(want==="wall"||ed.given[rc[0]][rc[1]]===ed.giv);
+    dr={id:e.pointerId,x:e.clientX,y:e.clientY,last:rc[0]+","+rc[1],mode:matches?"erase":"paint"};
+    if(edApply(rc[0],rc[1],"toggle"))edChanged();
+  });
+  b.addEventListener("pointermove",function(e){
+    if(!dr||e.pointerId!==dr.id)return;
+    var f=b.firstChild;if(!f)return;
+    var w=f.getBoundingClientRect().width,dx=e.clientX-dr.x,dy=e.clientY-dr.y,n=Math.max(1,Math.ceil(Math.max(Math.abs(dx),Math.abs(dy))/(w/3))),ch=false;
+    for(var i=1;i<=n;i++){
+      var rc=edCell(dr.x+dx*i/n,dr.y+dy*i/n);if(!rc)continue;
+      var k=rc[0]+","+rc[1];if(k===dr.last)continue;dr.last=k;
+      if(edApply(rc[0],rc[1],dr.mode))ch=true;
+    }
+    dr.x=e.clientX;dr.y=e.clientY;if(ch)edChanged();
+  });
+  var end=function(e){if(dr&&e.pointerId===dr.id){try{b.releasePointerCapture(e.pointerId)}catch(x){}dr=null}};
+  b.addEventListener("pointerup",end);b.addEventListener("pointercancel",end);
+})();
+function edResize(n){
+  var b=edBlank(n);
+  for(var r=0;r<Math.min(n,ed.size);r++)for(var c=0;c<Math.min(n,ed.size);c++){b.g[r][c]=ed.grid[r][c];b.v[r][c]=ed.given[r][c]}
+  ed.size=n;ed.grid=b.g;ed.given=b.v;ed.q={};edSt={};edChanged();
+}
+// Uniqueness check: tries every way to fill the grid that matches the clues and counts those that solve it (stops at 3).
+function* edSolve(L){
+  var S=L.size,cols=L.colors,prims=cols.filter(function(c){return !MIX[c]});
+  var fixed={},wall={};
+  L.walls.forEach(function(w){wall[w[0]+","+w[1]]=1});
+  cols.forEach(function(c){L.given[c].forEach(function(g){fixed[g[0]+","+g[1]]=c})});
+  var steps=0,MAX=40000000,aborted=false,found=[],rows=[];
+  var opts=[];
+  for(var r0=0;r0<S;r0++)(function(r){
+    var cl={};cols.forEach(function(c){var v=L.rows[c][r];cl[c]=v===undefined?null:v});
+    var res=[],cur0=[],cnt={};
+    (function rec(c){
+      if(c===S){
+        for(var i=0;i<cols.length;i++){var k=cols[i],n=cnt[k]||0,v=cl[k];if(v===null?n!==0:(v===Q?n<1:n!==v))return}
+        res.push(cur0.slice());return;
+      }
+      var key=r+","+c,ch=wall[key]?["wall"]:fixed[key]?[fixed[key]]:[null].concat(cols);
+      for(var j=0;j<ch.length;j++){
+        var x=ch[j];
+        if(x&&x!=="wall"){cnt[x]=(cnt[x]||0)+1;if(typeof cl[x]==="number"&&cnt[x]>cl[x]){cnt[x]--;continue}}
+        cur0[c]=x;rec(c+1);
+        if(x&&x!=="wall")cnt[x]--;
+      }
+    })(0);
+    opts.push(res);
+  })(r0);
+  var inP=function(v,p){return mem(v).indexOf(p)>=0};
+  function okRow(i,hasNext){
+    for(var pi=0;pi<prims.length;pi++){
+      var p=prims[pi];
+      for(var c=0;c<S;c++){
+        if(!inP(rows[i][c],p))continue;
+        if((c>0&&inP(rows[i][c-1],p))||(c<S-1&&inP(rows[i][c+1],p))||(i>0&&inP(rows[i-1][c],p))||(hasNext&&inP(rows[i+1][c],p)))continue;
+        return false;
+      }
+    }
+    return true;
+  }
+  var saved=grid;
+  function* dfs(r){
+    if(found.length>=3||aborted)return;
+    if(r===S){
+      grid=rows.map(function(x){return x.slice()});
+      var ok=prims.every(function(p){return isPath(p)});
+      if(ok)found.push(grid);
+      return;
+    }
+    for(var i=0;i<opts[r].length;i++){
+      if(++steps>MAX){aborted=true;return}
+      if(steps%20000===0)yield;
+      rows[r]=opts[r][i];
+      if(r>=1&&!okRow(r-1,true))continue;
+      if(r===S-1&&!okRow(r,false))continue;
+      yield* dfs(r+1);
+      if(found.length>=3||aborted)return;
+    }
+  }
+  yield* dfs(0);
+  grid=saved;
+  return{found:found,aborted:aborted};
+}
+function edMini(g){
+  var m=$("edmini");m.innerHTML="";
+  var w=document.createElement("div");w.className="mini";w.style.gridTemplateColumns="repeat("+g.length+",1fr)";
+  g.forEach(function(row){row.forEach(function(v){var d=document.createElement("i");if(v)d.style.background=HEX[v];if(v==="wall")d.className="w";w.appendChild(d)})});
+  var cap=document.createElement("p");cap.textContent="Another solution that fits the same clues:";
+  m.appendChild(cap);m.appendChild(w);
+}
+function edCheck(){
+  var L=edLevel(),res=$("edresult"),tok=++edToken;$("edmini").innerHTML="";
+  var bad=L.colors.filter(function(c){return !MIX[c]&&!isPath(c)});
+  if(!L.colors.length||bad.length){res.textContent="Fix the solution first: every path must be one unbroken line with both ends on the edge.";return}
+  res.textContent="Checking…";
+  var gen=edSolve(L);
+  (function step(){
+    if(tok!==edToken)return;
+    var t=Date.now(),r;
+    do{r=gen.next()}while(!r.done&&Date.now()-t<12);
+    if(!r.done){setTimeout(step,0);return}
+    var out=r.value;
+    var norm=function(g){return JSON.stringify(g.map(function(row){return row.map(function(v){return v||null})}))},mine=norm(ed.grid);
+    var alt=out.found.filter(function(g){return norm(g)!==mine})[0];
+    grid=ed.grid;
+    if(out.aborted)res.textContent="This puzzle is too open to check completely. Add more clues, givens or walls.";
+    else if(out.found.length===0)res.textContent="No solution fits these clues.";
+    else if(!alt)res.textContent="Unique ✓  Exactly one solution, and it is yours.";
+    else if(out.found.length===1)res.textContent="Exactly one solution, but it is different from yours.";
+    else res.textContent="Not unique: at least "+out.found.length+" solutions. Add a given block or a wall to narrow it down.";
+    if(alt)edMini(alt);
+  })();
+}
+function openEditor(){
+  $("menu").hidden=true;$("game").hidden=true;$("editor").hidden=false;
+  $("edsize").value=ed.size;$("edtitle").value=ed.title;
+  edTray();edDraw();
+}
+$("edopen").onclick=openEditor;
+$("edback").onclick=function(){edToken++;showMenu()};
+$("edsize").onchange=function(){edResize(+this.value)};
+$("edtitle").oninput=function(){ed.title=this.value;edSave()};
+$("edcheck").onclick=edCheck;
+$("edclear").onclick=function(){var b=edBlank(ed.size);ed.grid=b.g;ed.given=b.v;ed.q={};edSt={};edChanged()};
+$("edplay").onclick=function(){
+  var L=edLevel();
+  if(!L.colors.length){$("edresult").textContent="Paint a solution first.";return}
+  L.name="Test";LEVELS.push(L);testing=true;$("editor").hidden=true;load(LEVELS.length-1,true);
+};
+$("edcopy").onclick=function(){
+  var code=edCode(edLevel()),ta=$("edcode");
+  ta.value=code;ta.hidden=false;ta.select();
+  var done=function(ok){$("edresult").textContent=ok?"Level code copied. Paste it into the chat.":"Select the code below and copy it."};
+  try{navigator.clipboard.writeText(code).then(function(){done(true)},function(){done(false)})}catch(e){done(false)}
+};
+edInit();
 showMenu();
 </script>
 </body>
