@@ -49,13 +49,12 @@ h1 span{background:linear-gradient(90deg,var(--red),var(--purple),var(--blue));-
 .trk{position:absolute;inset:0;pointer-events:none}
 .trk i{position:absolute;display:block}
 .trk .nd{inset:20%;border-radius:32%}
-.trk.mx .nd{inset:15%;border-radius:36%}
+.trk.mx .nd{z-index:1}
 .trk .am.u{left:20%;right:20%;top:-1px;bottom:50%}
 .trk .am.d{left:20%;right:20%;top:50%;bottom:-1px}
 .trk .am.l{top:20%;bottom:20%;left:-1px;right:50%}
 .trk .am.r{top:20%;bottom:20%;left:50%;right:-1px}
-.trk.mx .am.u{bottom:80%}.trk.mx .am.d{top:80%}.trk.mx .am.l{right:80%}.trk.mx .am.r{left:80%}
-.trk .pg{left:38%;top:38%;width:24%;height:24%;border-radius:50%;background:rgba(255,255,255,.92);box-shadow:0 0 0 1px rgba(0,0,0,.12)}
+.trk .pg{z-index:2;left:38%;top:38%;width:24%;height:24%;border-radius:50%;background:rgba(255,255,255,.92);box-shadow:0 0 0 1px rgba(0,0,0,.12)}
 .confetti{position:absolute;inset:0;pointer-events:none;overflow:visible;z-index:5}
 .confetti i{position:absolute;left:50%;top:50%;width:9px;height:9px;border-radius:2px;opacity:0}
 .clue{font-family:Orbitron,Sora,system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-weight:600;font-size:clamp(.85rem,4vw,1.2rem)}
@@ -86,7 +85,7 @@ h1 span{background:linear-gradient(90deg,var(--red),var(--purple),var(--blue));-
 <li>Each color makes one path. A path is one unbroken line that starts and ends at the edge of the grid.</li>
 <li>A path must go up, down, left or right. It cannot go diagonal, and it cannot branch off.</li>
 <li>Gray blocks are walls. Blocks that are already placed are locked.</li>
-<li>Where two paths cross, their colors mix: red + blue = purple, red + yellow = orange, and blue + yellow = green. A mixed block counts toward both of its paths, and it has its own number.</li>
+<li>Where two paths cross, their colors mix: red + blue = purple, red + yellow = orange, and blue + yellow = green. Place one color on top of the other and the block mixes automatically. Tap a block that already has your color to erase it. A mixed block counts toward both of its paths, and it has its own number.</li>
 <li>Every puzzle has one unique solution. There is no guess work.</li>
 </ul>
 </div>
@@ -120,7 +119,7 @@ var LEVELS=[
   hint:"A path must not branch off. Gray blocks are walls.",
   rows:{red:[null,null,4,3,null],blue:[1,5,null,null,null]}},
  {name:"Level 4",title:"X Marks the Spot",size:5,colors:["red","blue","purple"],given:{blue:[[0,2]]},
-  hint:"If 2 paths intersect, they mix and create a new color. Red + blue = purple. Tap the purple swatch to mark where they cross.",
+  hint:"If 2 paths intersect, they mix and create a new color. Red + blue = purple. Place one color on top of the other to mix them.",
   rows:{red:[null,null,4,null,null],blue:[1,1,null,1,1],purple:[null,null,1,null,null]}},
  {name:"Level 5",title:"Combine",size:5,colors:["red","blue","purple"],given:{blue:[[1,3]]},
   hint:"Use everything so far. A red ? means 1 or more red blocks, and the purple block is where the paths cross.",
@@ -254,13 +253,16 @@ function track(r,c,v){
   var t=document.createElement("span"),m=mem(v),mixed=m.length>1;
   t.className="trk"+(mixed?" mx":"");
   var n=document.createElement("i");n.className="nd";n.style.background=HEX[v];t.appendChild(n);
+  var has={};
   [["u",-1,0],["d",1,0],["l",0,-1],["r",0,1]].forEach(function(d){
     var rr=r+d[1],cc=c+d[2];
     if(rr<0||cc<0||rr>=grid.length||cc>=grid.length)return;
     var nm=mem(grid[rr][cc]),shared=m.filter(function(x){return nm.indexOf(x)>=0});
     if(!shared.length)return;
-    var a=document.createElement("i");a.className="am "+d[0];a.style.background=HEX[mixOf(shared)];t.appendChild(a);
+    var a=document.createElement("i");a.className="am "+d[0];a.style.background=HEX[mixOf(shared)];t.appendChild(a);has[d[0]]=1;
   });
+  // A mixed block is a square the same width as the tracks running through it; only corners with no track attached stay rounded.
+  if(mixed){var R="32%";n.style.borderRadius=[(has.u||has.l)?0:R,(has.u||has.r)?0:R,(has.d||has.r)?0:R,(has.d||has.l)?0:R].join(" ")}
   if(locked[r][c]){var g=document.createElement("i");g.className="pg";t.appendChild(g)}
   return t;
 }
@@ -271,7 +273,7 @@ function drawBoard(){
     for(var c=0;c<s;c++){
       var d=document.createElement("button");d.className="cell"+(r===0?" t":"")+(c===0?" l":"");
       var v=grid[r][c];
-      if(v==="wall")d.style.background=HEX.wall;
+      if(v==="wall"){var wt=document.createElement("span");wt.className="trk";var wn=document.createElement("i");wn.className="nd";wn.style.background=HEX.wall;wt.appendChild(wn);d.appendChild(wt);}
       else if(v)d.appendChild(track(r,c,v));
       if(locked[r][c]&&v!=="wall")d.setAttribute("aria-disabled","true");
       d.setAttribute("aria-label","row "+(r+1)+" column "+(c+1)+(v?", "+v:", empty")+(locked[r][c]?", locked":""));
@@ -283,7 +285,18 @@ function drawBoard(){
 }
 function place(r,c){
   if(solved||locked[r][c])return;
-  grid[r][c]=(grid[r][c]===pick)?null:pick;
+  var L=LEVELS[cur],had=grid[r][c],next=pick;
+  if(had===pick)next=null;
+  else if(PRIMS.indexOf(pick)>=0&&mem(had).length){
+    // A path color placed on another path color mixes with it. Tapping a mixed block with a color it already contains erases it.
+    var have=mem(had);
+    if(have.indexOf(pick)>=0)next=null;
+    else{
+      var name=mixOf(have.concat([pick]));
+      next=L.colors.indexOf(name)>=0?name:pick;
+    }
+  }
+  grid[r][c]=next;
   drawBoard();check();
 }
 // One unbroken path: no branches, two ends, both on the edge, all blocks connected.
