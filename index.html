@@ -42,7 +42,7 @@ h1 span{background:linear-gradient(90deg,var(--red),var(--purple),var(--blue));-
 .lvl{font-weight:800;font-size:1.15rem}
 .lv:focus-visible,.sw:focus-visible,.cell:focus-visible,.act:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 .hint{background:var(--panel);border:1px solid var(--line);padding:10px 12px;font-size:.9rem;line-height:1.45;margin-bottom:14px;border-radius:4px}
-.board{display:grid;gap:0;width:100%;user-select:none;touch-action:manipulation;position:relative}
+.board{display:grid;gap:0;width:100%;user-select:none;touch-action:none;position:relative}
 .cell.t{border-top:1px solid var(--grid)}
 .cell.l{border-left:1px solid var(--grid)}
 .cell{aspect-ratio:1;border:0;border-right:1px solid var(--grid);border-bottom:1px solid var(--grid);background:var(--cell);cursor:pointer;padding:0;margin:0 0 0 0;border-radius:0;position:relative;overflow:visible}
@@ -191,8 +191,10 @@ function blip(f0,f1,len,vol){
   if(a.state==="running")go();else{try{a.resume().then(go,go)}catch(e){go()}}
 }
 var PITCH={red:520,blue:620,yellow:740,purple:570,orange:660,green:700};
+var lastBlip=0;
 function placeSound(color){
   if(muted)return;
+  var now=Date.now();if(now-lastBlip<70)return;lastBlip=now;
   try{if(!color)blip(420,280,.1,.14);else{var f=PITCH[color]||580;blip(f*1.2,f,.14,.22)}}catch(e){}
 }
 function playWin(){
@@ -308,29 +310,68 @@ function drawBoard(){
       else if(v)d.appendChild(track(r,c,v));
       if(locked[r][c]&&v!=="wall")d.setAttribute("aria-disabled","true");
       d.setAttribute("aria-label","row "+(r+1)+" column "+(c+1)+(v?", "+v:", empty")+(locked[r][c]?", locked":""));
-      d.onclick=(function(r,c){return function(){place(r,c)}})(r,c);
+      d.onclick=(function(r,c){return function(e){if(e.detail===0)place(r,c)}})(r,c);
       b.appendChild(d);
     }
     b.appendChild(clueEl(L,r));
   }
 }
-function place(r,c){
-  if(solved||locked[r][c])return;
+// mode: "toggle" (a tap), "paint" (dragging adds the color) or "erase" (dragging removes it).
+function applyCell(r,c,mode){
+  if(solved||locked[r][c])return false;
   var L=LEVELS[cur],had=grid[r][c],next=pick;
-  if(had===pick)next=null;
+  var hasPick=had===pick||(PRIMS.indexOf(pick)>=0&&mem(had).indexOf(pick)>=0);
+  if(mode==="paint"&&hasPick)return false;
+  if(mode==="erase"&&!hasPick)return false;
+  if(hasPick)next=null;
   else if(PRIMS.indexOf(pick)>=0&&mem(had).length){
-    // A path color placed on another path color mixes with it. Tapping a mixed block with a color it already contains erases it.
-    var have=mem(had);
-    if(have.indexOf(pick)>=0)next=null;
-    else{
-      var name=mixOf(have.concat([pick]));
-      next=L.colors.indexOf(name)>=0?name:pick;
-    }
+    // A path color placed on another path color mixes with it.
+    var name=mixOf(mem(had).concat([pick]));
+    next=L.colors.indexOf(name)>=0?name:pick;
   }
   grid[r][c]=next;
   placeSound(next);
   drawBoard();check();
+  return true;
 }
+function place(r,c){applyCell(r,c,"toggle")}
+// Slide a finger (or the mouse) across the board to draw. Starting on a filled block of your color erases as you slide.
+var drag=null;
+function cellFromPoint(x,y){
+  var b=$("board"),f=b.firstChild;if(!f)return null;
+  var rc=f.getBoundingClientRect(),w=rc.width,s=grid.length;
+  var c=Math.floor((x-rc.left)/w),r=Math.floor((y-rc.top)/rc.height);
+  return(r>=0&&c>=0&&r<s&&c<s)?[r,c]:null;
+}
+(function(){
+  var b=$("board");
+  b.addEventListener("pointerdown",function(e){
+    if(e.pointerType==="mouse"&&e.button!==0)return;
+    var rc=cellFromPoint(e.clientX,e.clientY);if(!rc)return;
+    e.preventDefault();
+    try{b.setPointerCapture(e.pointerId)}catch(x){}
+    var had=grid[rc[0]][rc[1]];
+    var hasPick=had===pick||(PRIMS.indexOf(pick)>=0&&mem(had).indexOf(pick)>=0);
+    drag={id:e.pointerId,x:e.clientX,y:e.clientY,last:rc[0]+","+rc[1],mode:(hasPick&&!locked[rc[0]][rc[1]])?"erase":"paint"};
+    applyCell(rc[0],rc[1],"toggle");
+  });
+  b.addEventListener("pointermove",function(e){
+    if(!drag||e.pointerId!==drag.id||solved)return;
+    var f=b.firstChild;if(!f)return;
+    var w=f.getBoundingClientRect().width,dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+    var n=Math.max(1,Math.ceil(Math.max(Math.abs(dx),Math.abs(dy))/(w/3)));
+    // sample along the path of the finger so a fast swipe does not skip blocks
+    for(var i=1;i<=n;i++){
+      var rc=cellFromPoint(drag.x+dx*i/n,drag.y+dy*i/n);if(!rc)continue;
+      var k=rc[0]+","+rc[1];if(k===drag.last)continue;
+      drag.last=k;applyCell(rc[0],rc[1],drag.mode);
+      if(solved)break;
+    }
+    drag.x=e.clientX;drag.y=e.clientY;
+  });
+  var end=function(e){if(drag&&e.pointerId===drag.id){try{b.releasePointerCapture(e.pointerId)}catch(x){}drag=null}};
+  b.addEventListener("pointerup",end);b.addEventListener("pointercancel",end);
+})();
 // One unbroken path: no branches, two ends, both on the edge, all blocks connected.
 function isPath(col){
   var s=grid.length,cells=[];
