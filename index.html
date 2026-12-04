@@ -57,10 +57,10 @@ h1 span{background:linear-gradient(90deg,var(--red),var(--purple),var(--blue));-
 .trk .pg{z-index:2;left:38%;top:38%;width:24%;height:24%;border-radius:50%;background:rgba(255,255,255,.92);box-shadow:0 0 0 1px rgba(0,0,0,.12)}
 .confetti{position:absolute;inset:0;pointer-events:none;overflow:visible;z-index:5}
 .confetti i{position:absolute;left:50%;top:50%;width:9px;height:9px;border-radius:2px;opacity:0}
-.clue{font-family:Rajdhani,Sora,system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-weight:700;font-size:clamp(1rem,4.8vw,1.45rem)}
+.clue{font-family:Rajdhani,Sora,system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-weight:700;font-size:var(--cf,clamp(1rem,4.8vw,1.45rem))}
 .clue.col{justify-content:flex-end;padding-bottom:6px}
 .clue.row{padding-left:8px;flex-direction:row;justify-content:flex-start;gap:6px;white-space:nowrap}
-.clue span{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;min-width:1.75em;height:1.75em;padding:0 .2em;border:2px solid currentColor;border-radius:999px;line-height:1}
+.clue span{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;min-width:1.6em;height:1.6em;padding:0 .15em;border:2px solid currentColor;border-radius:999px;line-height:1}
 .clue span.done{border-color:transparent}
 .tray{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:18px}
 .sw{width:56px;height:56px;border:0;border-radius:32%;cursor:pointer;padding:0}
@@ -169,7 +169,9 @@ var LEVELS=[
  {name:"Level 10",title:"Meet Me In The Middle",size:5,colors:["red","blue","yellow","black"],given:{red:[[0,0],[4,4]],yellow:[[0,2]],black:[[2,2]]},hint:"Where all three colors cross, the path turns black.",
   rows:{red:[1,1,2,2,1],blue:[1,1,2,null,1],yellow:[1,1,null,2,1],black:[null,null,1,1,null]}},
  {name:"Level 11",title:"Skewered",size:5,colors:["red","blue","yellow","purple","orange","green"],given:{purple:[[1,1]],orange:[[1,3]]},hint:"",
-  rows:{red:[null,3,null,null,null],blue:[1,null,1,1,null],yellow:[1,null,1,1,null],purple:[null,1,null,null,null],orange:[null,1,null,null,null],green:[null,null,null,1,1]}}
+  rows:{red:[null,3,null,null,null],blue:[1,null,1,1,null],yellow:[1,null,1,1,null],purple:[null,1,null,null,null],orange:[null,1,null,null,null],green:[null,null,null,1,1]}},
+ {name:"Level 12",title:"Plug",size:6,colors:["red","blue","purple"],given:{red:[[4,5]]},walls:[[2,1],[4,1]],hint:"",
+  rows:{red:[null,null,1,null,1,null],blue:[null,5,1,null,1,5],purple:[null,null,3,1,3,null]}}
 ];
 // Primary colors draw paths. Mixed colors mark blocks where paths cross, and count toward every path they contain.
 var MIX={purple:["red","blue"],green:["blue","yellow"],orange:["red","yellow"],black:["red","blue","yellow"]};
@@ -440,7 +442,7 @@ function track(r,c,v){
 }
 function drawBoard(){
   var L=LEVELS[cur],s=L.size,b=$("board");b.innerHTML="";buildLinks();
-  b.style.gridTemplateColumns="repeat("+s+",minmax(0,1fr)) minmax(2.2em,max-content)";
+  b.style.gridTemplateColumns="repeat("+s+",minmax(0,1fr)) minmax(2.2em,max-content)";b.style.setProperty("--cf",s>=6?"clamp(.75rem,3.6vw,1.15rem)":"");
   for(var r=0;r<s;r++){
     for(var c=0;c<s;c++){
       var d=document.createElement("button");d.className="cell"+(r===0?" t":"")+(c===0?" l":"");
@@ -487,10 +489,11 @@ function place(r,c){applyCell(r,c,"toggle")}
 // Slide a finger (or the mouse) across the board to draw. Starting on a filled block of your color erases as you slide.
 var drag=null;
 function cellFromPoint(x,y){
-  var b=$("board"),f=b.firstChild;if(!f)return null;
-  var rc=f.getBoundingClientRect(),w=rc.width,s=grid.length;
-  var c=Math.floor((x-rc.left)/w),r=Math.floor((y-rc.top)/rc.height);
-  return(r>=0&&c>=0&&r<s&&c<s)?[r,c]:null;
+  // Rows can differ slightly in height, so locate the row and column from the real cell positions.
+  var b=$("board"),s=grid.length,kids=b.children,r=-1,c=-1;
+  for(var i=0;i<s;i++){var rc=kids[i].getBoundingClientRect();if(x>=rc.left&&x<rc.right){c=i;break}}
+  for(var j=0;j<s;j++){var rr=kids[j*(s+1)].getBoundingClientRect();if(y>=rr.top&&y<rr.bottom){r=j;break}}
+  return(r>=0&&c>=0)?[r,c]:null;
 }
 (function(){
   var b=$("board");
@@ -635,7 +638,7 @@ function edStatus(){
 function edDraw(){
   var S=ed.size,b=$("edboard");b.innerHTML="";
   grid=ed.grid;locked=edLocked();st=edSt;buildLinks();
-  b.style.gridTemplateColumns="repeat("+S+",minmax(0,1fr)) minmax(2.2em,max-content)";
+  b.style.gridTemplateColumns="repeat("+S+",minmax(0,1fr)) minmax(2.2em,max-content)";b.style.setProperty("--cf",S>=6?"clamp(.75rem,3.6vw,1.15rem)":"");
   var cols=edColors();
   for(var r=0;r<S;r++){
     for(var c=0;c<S;c++){
@@ -685,9 +688,10 @@ function edApply(r,c,mode){
   return true;
 }
 function edCell(x,y){
-  var b=$("edboard"),f=b.firstChild;if(!f)return null;
-  var rc=f.getBoundingClientRect(),c=Math.floor((x-rc.left)/rc.width),r=Math.floor((y-rc.top)/rc.height);
-  return(r>=0&&c>=0&&r<ed.size&&c<ed.size)?[r,c]:null;
+  var b=$("edboard"),s=ed.size,kids=b.children,r=-1,c=-1;
+  for(var i=0;i<s;i++){var rc=kids[i].getBoundingClientRect();if(x>=rc.left&&x<rc.right){c=i;break}}
+  for(var j=0;j<s;j++){var rr=kids[j*(s+1)].getBoundingClientRect();if(y>=rr.top&&y<rr.bottom){r=j;break}}
+  return(r>=0&&c>=0)?[r,c]:null;
 }
 (function(){
   var b=$("edboard"),dr=null;
