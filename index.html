@@ -90,6 +90,7 @@ h1 span{background:linear-gradient(90deg,var(--red),var(--purple),var(--blue));-
 .clue span.bk{color:var(--blkfg);background:var(--blkbg);border-color:var(--blkfg)}
 .clue span.bk.done{border-color:transparent;background:transparent}
 .sw.bk,.trk .nd.bk{box-shadow:0 0 0 1.5px var(--blkring)}
+.xmark{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:1.5rem;line-height:1;color:var(--muted);opacity:.8;pointer-events:none}
 </style>
 </head>
 <body>
@@ -171,18 +172,20 @@ var LEVELS=[
  {name:"Level 11",title:"Skewered",size:5,colors:["red","blue","yellow","purple","orange","green"],given:{purple:[[1,1]],orange:[[1,3]]},hint:"",
   rows:{red:[null,3,null,null,null],blue:[1,null,1,1,null],yellow:[1,null,1,1,null],purple:[null,1,null,null,null],orange:[null,1,null,null,null],green:[null,null,null,1,1]}},
  {name:"Level 12",title:"Plug",size:6,colors:["red","blue","purple"],given:{red:[[4,5]]},walls:[[2,1],[4,1]],hint:"",
-  rows:{red:[null,null,1,null,1,null],blue:[null,5,1,null,1,5],purple:[null,null,3,1,3,null]}}
+  rows:{red:[null,null,1,null,1,null],blue:[null,5,1,null,1,5],purple:[null,null,3,1,3,null]}},
+ {name:"Level 13",title:"Radiator",size:7,colors:["red","yellow","orange"],given:{orange:[[0,6],[1,3],[5,4],[6,1]]},walls:[[0,4],[6,3]],hint:"",
+  rows:{red:[4,2,3,3,3,3,null],yellow:[1,4,4,4,4,3,5],orange:[1,1,null,null,null,1,1]}}
 ];
 // Primary colors draw paths. Mixed colors mark blocks where paths cross, and count toward every path they contain.
 var MIX={purple:["red","blue"],green:["blue","yellow"],orange:["red","yellow"],black:["red","blue","yellow"]};
 var HEX={orange:"var(--orange)",black:"var(--black)",purple:"var(--purple)",wall:"var(--wall)",red:"var(--red)",blue:"var(--blue)",green:"var(--green)",yellow:"var(--yellow)"};
-var st={},stampN=0,cur=0,grid=[],locked=[],pick="red",solved=false;
+var marks=[],st={},stampN=0,cur=0,grid=[],locked=[],pick="red",solved=false;
 var $=function(id){return document.getElementById(id)};
 
 function load(i,fresh){
   cur=i;var L=LEVELS[i];solved=false;
-  grid=[];locked=[];st={};
-  for(var r=0;r<L.size;r++){grid.push(new Array(L.size).fill(null));locked.push(new Array(L.size).fill(false));}
+  grid=[];locked=[];st={};marks=[];
+  for(var r=0;r<L.size;r++){marks.push(new Array(L.size).fill(false));grid.push(new Array(L.size).fill(null));locked.push(new Array(L.size).fill(false));}
   (L.walls||[]).forEach(function(w){locked[w[0]][w[1]]=true;grid[w[0]][w[1]]="wall";});
   L.colors.forEach(function(c){(L.given[c]||[]).forEach(function(g){grid[g[0]][g[1]]=c;locked[g[0]][g[1]]=true;});});
   pick=L.colors[0];
@@ -293,6 +296,9 @@ function drawTray(){
     b.setAttribute("aria-label",c+" block");b.setAttribute("aria-pressed",c===pick);
     b.onclick=function(){pick=c;drawTray()};t.appendChild(b);
   });
+  var x=document.createElement("button");x.className="sw er";x.textContent="\u00d7";
+  x.setAttribute("aria-label","X mark: note an empty square");x.setAttribute("aria-pressed",pick==="x");
+  x.onclick=function(){pick="x";drawTray()};t.appendChild(x);
   var a=document.createElement("button");a.className="act";a.textContent="Clear board";
   a.onclick=function(){delete sols[cur];saveSols();load(cur,true)};t.appendChild(a);
 }
@@ -449,8 +455,9 @@ function drawBoard(){
       var v=grid[r][c];
       if(v==="wall"){var wt=document.createElement("span");wt.className="trk";var wn=document.createElement("i");wn.className="nd";wn.style.background=HEX.wall;wt.appendChild(wn);d.appendChild(wt);}
       else if(v)d.appendChild(track(r,c,v));
+      if(!v&&marks[r][c]){var xm=document.createElement("span");xm.className="xmark";xm.textContent="\u00d7";d.appendChild(xm)}
       if(locked[r][c]&&v!=="wall")d.setAttribute("aria-disabled","true");
-      d.setAttribute("aria-label","row "+(r+1)+" column "+(c+1)+(v?", "+v:", empty")+(locked[r][c]?", locked":""));
+      d.setAttribute("aria-label","row "+(r+1)+" column "+(c+1)+(v?", "+v:(marks[r][c]?", marked empty":", empty"))+(locked[r][c]?", locked":""));
       d.onclick=(function(r,c){return function(e){if(e.detail===0)place(r,c)}})(r,c);
       b.appendChild(d);
     }
@@ -460,6 +467,13 @@ function drawBoard(){
 // mode: "toggle" (a tap), "paint" (dragging adds the color) or "erase" (dragging removes it).
 function applyCell(r,c,mode){
   if(solved||locked[r][c])return false;
+  if(pick==="x"){
+    // X marks are the player's own notes on empty squares; they never count toward the solution.
+    if(grid[r][c])return false;
+    var on=marks[r][c];
+    if((mode==="paint"&&on)||(mode==="erase"&&!on))return false;
+    marks[r][c]=!on;drawBoard();return true;
+  }
   var L=LEVELS[cur],had=grid[r][c],next=pick;
   var hasPick=had===pick||(PRIMS.indexOf(pick)>=0&&mem(had).indexOf(pick)>=0);
   if(mode==="paint"&&hasPick)return false;
@@ -470,7 +484,7 @@ function applyCell(r,c,mode){
     var name=mixOf(mem(had).concat([pick]));
     next=L.colors.indexOf(name)>=0?name:pick;
   }
-  grid[r][c]=next;
+  grid[r][c]=next;marks[r][c]=false;
   PRIMS.forEach(function(col){var k=col+r+","+c,was=mem(had).indexOf(col)>=0,now=mem(next).indexOf(col)>=0;if(now&&!was)st[k]=++stampN;else if(!now)delete st[k]});
   placeSound(next);
   drawBoard();check();
@@ -503,7 +517,7 @@ function cellFromPoint(x,y){
     e.preventDefault();
     try{b.setPointerCapture(e.pointerId)}catch(x){}
     var had=grid[rc[0]][rc[1]];
-    var hasPick=had===pick||(PRIMS.indexOf(pick)>=0&&mem(had).indexOf(pick)>=0);
+    var hasPick=pick==="x"?(!had&&marks[rc[0]][rc[1]]):(had===pick||(PRIMS.indexOf(pick)>=0&&mem(had).indexOf(pick)>=0));
     drag={id:e.pointerId,x:e.clientX,y:e.clientY,last:rc[0]+","+rc[1],mode:(hasPick&&!locked[rc[0]][rc[1]])?"erase":"paint"};
     applyCell(rc[0],rc[1],"toggle");
   });
