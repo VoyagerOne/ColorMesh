@@ -469,7 +469,13 @@ function applyCell(r,c,mode){
   if(solved||locked[r][c])return false;
   if(pick==="x"){
     // X marks are the player's own notes on empty squares; they never count toward the solution.
-    if(grid[r][c])return false;
+    if(grid[r][c]){
+      // an X placed on a color block clears the block and leaves the mark
+      if(mode==="erase")return false;
+      var had0=grid[r][c];grid[r][c]=null;marks[r][c]=true;
+      PRIMS.forEach(function(col){delete st[col+r+","+c]});
+      placeSound(null);drawBoard();check();return true;
+    }
     var on=marks[r][c];
     if((mode==="paint"&&on)||(mode==="erase"&&!on))return false;
     marks[r][c]=!on;drawBoard();return true;
