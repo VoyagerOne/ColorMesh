@@ -285,11 +285,11 @@ function showMenu(){
   $("devnote").hidden=!dev;
   var w=$("levels");w.innerHTML="";
   LEVELS.forEach(function(L,i){
-    var open=dev||i===0||doneSet[i-1]||doneSet[i];
+    var open=dev||i===0||doneSet[i-1]||doneSet[i-2]||doneSet[i]; // solving a level opens the next two
     var b=document.createElement("button");b.className="lv"+(doneSet[i]?" done":"")+(open?"":" locked");
     var n=document.createElement("span");n.className="n";n.textContent=i+1;b.appendChild(n);
     if(L.title){var t=document.createElement("span");t.className="t";t.textContent=L.title;b.appendChild(t);}
-    b.setAttribute("aria-label",L.name+(L.title?", "+L.title:"")+(doneSet[i]?", solved":open?"":", locked. Solve the previous level to unlock"));
+    b.setAttribute("aria-label",L.name+(L.title?", "+L.title:"")+(doneSet[i]?", solved":open?"":", locked. Solve an earlier level to unlock"));
     if(open)b.onclick=function(){load(i)};else b.disabled=true;
     w.appendChild(b);
   });
