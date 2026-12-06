@@ -307,7 +307,7 @@ function drawTray(){
   var x=document.createElement("button");x.className="sw er";x.textContent="\u00d7";
   x.setAttribute("aria-label","X mark: note an empty square");x.setAttribute("aria-pressed",pick==="x");
   x.onclick=function(){pick="x";drawTray()};r1.appendChild(x);
-  var cb=document.createElement("button");cb.className="act clr";cb.id="clear";cb.textContent=clearTimer?"Tap again to confirm":"Clear";if(clearTimer)cb.classList.add("arm");cb.onclick=clearClick;r1.appendChild(cb);
+  var cb=document.createElement("button");cb.className="act clr";cb.id="clear";cb.textContent=clearTimer?"Confirm?":"Clear";if(clearTimer)cb.classList.add("arm");cb.onclick=clearClick;r1.appendChild(cb);
   t.appendChild(r1);if(r2.children.length)t.appendChild(r2);
 }
 function rowCount(c,r){var n=0;for(var k=0;k<grid.length;k++)if(grid[r][k]===c)n++;return n}
@@ -477,7 +477,7 @@ function drawBoard(){
 var clearTimer=null;
 function disarmClear(){clearTimeout(clearTimer);clearTimer=null;var b=$("clear");if(b){b.textContent="Clear";b.classList.remove("arm")}}
 function clearClick(){
-  if(!clearTimer){var b=$("clear");b.textContent="Tap again to confirm";b.classList.add("arm");clearTimer=setTimeout(disarmClear,3500);return}
+  if(!clearTimer){var b=$("clear");b.textContent="Confirm?";b.classList.add("arm");clearTimer=setTimeout(disarmClear,3500);return}
   disarmClear();delete sols[cur];saveSols();load(cur,true);
 }
 // mode: "toggle" (a tap), "paint" (dragging adds the color) or "erase" (dragging removes it).
