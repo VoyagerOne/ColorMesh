@@ -65,6 +65,10 @@ h1 span{background:linear-gradient(90deg,var(--red),var(--purple),var(--blue));-
 .tray{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:18px}
 .sw{width:56px;height:56px;border:0;border-radius:32%;cursor:pointer;padding:0}
 .tray.many .sw{width:44px;height:44px}
+.tray.rows{flex-direction:column;align-items:flex-start;gap:10px}
+.trow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;width:100%}
+.trow .clr{margin-left:auto;padding:8px 12px}
+.trow .clr.arm{background:#c62a3a;border-color:#c62a3a;color:#fff;font-weight:700}
 .sw[aria-pressed="true"]{outline:3px solid var(--ink);outline-offset:3px}
 .act{font:inherit;margin-left:auto;padding:8px 14px;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:6px;cursor:pointer}
 .win{min-height:2.2rem;margin-bottom:8px;font-weight:800;font-size:1.4rem;color:var(--green);display:flex;align-items:center;gap:14px}
@@ -91,6 +95,7 @@ h1 span{background:linear-gradient(90deg,var(--red),var(--purple),var(--blue));-
 .clue span.bk.done{border-color:transparent;background:transparent}
 .sw.bk,.trk .nd.bk{box-shadow:0 0 0 1.5px var(--blkring)}
 .xmark{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:1.5rem;line-height:1;color:var(--muted);opacity:.8;pointer-events:none}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 </style>
 </head>
 <body>
@@ -174,8 +179,8 @@ var LEVELS=[
   rows:{red:[null,null,1,null,1,null],blue:[null,5,1,null,1,5],purple:[null,null,3,1,3,null]}},
  {name:"Level 13",title:"Radiator",size:7,colors:["red","yellow","orange"],given:{orange:[[0,6],[1,3],[5,4],[6,1]]},walls:[[0,4],[6,3]],hint:"",
   rows:{red:[4,2,3,3,3,3,null],yellow:[1,4,4,4,4,3,5],orange:[1,1,null,null,null,1,1]}},
- {name:"Level 14",title:"Intertwined",size:7,colors:["red","blue","yellow","purple","orange","green"],given:{red:[[0,6]]},walls:[[1,0]],hint:"",
-  rows:{red:[4,null,null,4,null,null,null],blue:[null,null,4,1,null,5,null],yellow:[null,5,1,1,5,null,null],purple:[null,null,1,null,null,null,null],orange:[null,1,null,null,null,null,null],green:[null,null,null,null,1,null,null]}}
+ {name:"Level 14",title:"Intertwined",size:7,colors:["red","blue","yellow","purple","orange","green"],given:{red:[[0,6]]},walls:[[1,0],[5,0]],hint:"",
+  rows:{red:[4,null,null,4,null,null,null],blue:[null,null,4,1,null,Q,null],yellow:[null,5,1,1,5,null,null],purple:[null,null,1,null,null,null,null],orange:[null,1,null,null,null,null,null],green:[null,null,null,null,1,null,null]}}
 ];
 // Primary colors draw paths. Mixed colors mark blocks where paths cross, and count toward every path they contain.
 var MIX={purple:["red","blue"],green:["blue","yellow"],orange:["red","yellow"],black:["red","blue","yellow"]};
@@ -184,7 +189,7 @@ var marks=[],st={},stampN=0,cur=0,grid=[],locked=[],pick="red",solved=false;
 var $=function(id){return document.getElementById(id)};
 
 function load(i,fresh){
-  cur=i;var L=LEVELS[i];solved=false;
+  cur=i;var L=LEVELS[i];solved=false;if(typeof disarmClear==="function")disarmClear();
   grid=[];locked=[];st={};marks=[];
   for(var r=0;r<L.size;r++){marks.push(new Array(L.size).fill(false));grid.push(new Array(L.size).fill(null));locked.push(new Array(L.size).fill(false));}
   (L.walls||[]).forEach(function(w){locked[w[0]][w[1]]=true;grid[w[0]][w[1]]="wall";});
@@ -291,17 +296,19 @@ function showMenu(){
 }
 $("back").onclick=function(){if(testing){testing=false;LEVELS.pop();openEditor()}else showMenu()};
 function drawTray(){
-  var L=LEVELS[cur],t=$("tray");t.innerHTML="";t.className="tray"+(L.colors.length>4?" many":"");
+  // First line: red, blue, yellow, the X and Clear (pushed to the right). Second line: the mixed colors (and black).
+  var L=LEVELS[cur],t=$("tray");t.innerHTML="";t.className="tray rows"+(L.colors.length>4?" many":"");
+  var r1=document.createElement("div"),r2=document.createElement("div");r1.className=r2.className="trow";
   L.colors.forEach(function(c){
     var b=document.createElement("button");b.className="sw"+(c==="black"?" bk":"");b.style.background=HEX[c];
     b.setAttribute("aria-label",c+" block");b.setAttribute("aria-pressed",c===pick);
-    b.onclick=function(){pick=c;drawTray()};t.appendChild(b);
+    b.onclick=function(){pick=c;drawTray()};(PRIMS.indexOf(c)>=0?r1:r2).appendChild(b);
   });
   var x=document.createElement("button");x.className="sw er";x.textContent="\u00d7";
   x.setAttribute("aria-label","X mark: note an empty square");x.setAttribute("aria-pressed",pick==="x");
-  x.onclick=function(){pick="x";drawTray()};t.appendChild(x);
-  var a=document.createElement("button");a.className="act";a.textContent="Clear board";
-  a.onclick=function(){delete sols[cur];saveSols();load(cur,true)};t.appendChild(a);
+  x.onclick=function(){pick="x";drawTray()};r1.appendChild(x);
+  var cb=document.createElement("button");cb.className="act clr";cb.id="clear";cb.textContent=clearTimer?"Tap again to confirm":"Clear";if(clearTimer)cb.classList.add("arm");cb.onclick=clearClick;r1.appendChild(cb);
+  t.appendChild(r1);if(r2.children.length)t.appendChild(r2);
 }
 function rowCount(c,r){var n=0;for(var k=0;k<grid.length;k++)if(grid[r][k]===c)n++;return n}
 function rowOk(L,c,r){
@@ -465,6 +472,14 @@ function drawBoard(){
     b.appendChild(clueEl(L,r));
   }
 }
+
+// Clear board asks for a second tap so a stray press cannot wipe the puzzle.
+var clearTimer=null;
+function disarmClear(){clearTimeout(clearTimer);clearTimer=null;var b=$("clear");if(b){b.textContent="Clear";b.classList.remove("arm")}}
+function clearClick(){
+  if(!clearTimer){var b=$("clear");b.textContent="Tap again to confirm";b.classList.add("arm");clearTimer=setTimeout(disarmClear,3500);return}
+  disarmClear();delete sols[cur];saveSols();load(cur,true);
+}
 // mode: "toggle" (a tap), "paint" (dragging adds the color) or "erase" (dragging removes it).
 function applyCell(r,c,mode){
   if(solved||locked[r][c])return false;
@@ -597,7 +612,7 @@ function showSolved(restored){
   var m=$("msg");m.textContent="";
   if(cur<LEVELS.length-1){var b=document.createElement("button");b.textContent="Next level";b.onclick=function(){load(cur+1)};w.appendChild(b);}
   else m.textContent="That’s every level so far.";
-  if(restored)m.textContent=(m.textContent?m.textContent+" ":"")+"Tap Clear board to play it again.";
+  if(restored)m.textContent=(m.textContent?m.textContent+" ":"")+"Tap Clear to play it again.";
 }
 function check(){
   if(!isSolved())return;
