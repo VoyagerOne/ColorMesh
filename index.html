@@ -131,6 +131,7 @@ h1 span{background:linear-gradient(90deg,var(--red),var(--purple),var(--blue));-
 <section id="editor" hidden>
 <div class="bar"><button class="act back" id="edback">&larr; Levels</button><span class="lvl">Puzzle editor</span></div>
 <div class="edrow"><label>Size <select id="edsize"><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option></select></label><label class="grow">Title <input id="edtitle" type="text" placeholder="Puzzle title"></label></div>
+<div class="edrow"><label class="grow">Load <select id="edload"></select></label><button class="act" id="edloadgo">Load level</button></div>
 <p class="edhelp">Paint the finished solution. Turn <b>Given</b> on to lock blocks as starting clues. Clues are worked out for you; tap a clue to switch it to <b>?</b>.</p>
 <div class="board" id="edboard"></div>
 <div class="tray" id="edtray"></div>
@@ -173,14 +174,18 @@ var LEVELS=[
   rows:{blue:[null,null,null,2,null],yellow:[null,null,null,null,2],green:[Q,2,2,2,null]}},
  {name:"Level 10",title:"Meet Me In The Middle",size:5,colors:["red","blue","yellow","black"],given:{red:[[0,0],[4,4]],yellow:[[0,2]],black:[[2,2]]},hint:"Where all three colors cross, the path turns black.",
   rows:{red:[1,1,2,2,1],blue:[1,1,2,null,1],yellow:[1,1,null,2,1],black:[null,null,1,1,null]}},
- {name:"Level 11",title:"Skewered",size:5,colors:["red","blue","yellow","purple","orange","green"],given:{purple:[[1,1]],orange:[[1,3]]},hint:"",
+ {name:"Level 11",title:"Skewer",size:5,colors:["red","blue","yellow","purple","orange","green"],given:{purple:[[1,1]],orange:[[1,3]]},hint:"",
   rows:{red:[null,3,null,null,null],blue:[1,null,1,1,null],yellow:[1,null,1,1,null],purple:[null,1,null,null,null],orange:[null,1,null,null,null],green:[null,null,null,1,1]}},
  {name:"Level 12",title:"Plug",size:6,colors:["red","blue","purple"],given:{red:[[4,5]]},walls:[[2,1],[4,1]],hint:"",
   rows:{red:[null,null,1,null,1,null],blue:[null,5,1,null,1,5],purple:[null,null,3,1,3,null]}},
  {name:"Level 13",title:"Radiator",size:7,colors:["red","yellow","orange"],given:{orange:[[0,6],[1,3],[5,4],[6,1]]},walls:[[0,4],[6,3]],hint:"",
   rows:{red:[4,2,3,3,3,3,null],yellow:[1,4,4,4,4,3,5],orange:[1,1,null,null,null,1,1]}},
  {name:"Level 14",title:"Intertwine",size:7,colors:["red","blue","yellow","purple","orange","green"],given:{red:[[0,6]]},walls:[[1,0],[5,0]],hint:"",
-  rows:{red:[4,null,null,4,null,null,null],blue:[null,null,4,1,null,Q,null],yellow:[null,5,1,1,5,null,null],purple:[null,null,1,null,null,null,null],orange:[null,1,null,null,null,null,null],green:[null,null,null,null,1,null,null]}}
+  rows:{red:[4,null,null,4,null,null,null],blue:[null,null,4,1,null,Q,null],yellow:[null,5,1,1,5,null,null],purple:[null,null,1,null,null,null,null],orange:[null,1,null,null,null,null,null],green:[null,null,null,null,1,null,null]}},
+ {name:"Level 15",title:"Portal",size:7,colors:["red","blue","purple"],given:{blue:[[0,6],[2,0],[2,1],[6,6]]},hint:"",
+  rows:{red:[3,1,3,1,3,1,3],blue:[3,1,3,1,3,1,3],purple:[1,1,1,null,1,1,1]}},
+ {name:"Level 16",title:"Country Road",size:8,colors:["blue"],given:{blue:[[0,0],[1,2],[5,2],[7,7]]},walls:[[0,4],[1,4],[2,4],[3,2],[3,6],[4,0],[4,4],[5,4],[5,7],[6,1],[6,4],[6,7],[7,4]],hint:"",
+  rows:{blue:[6,3,5,6,4,5,5,7]}}
 ];
 // Primary colors draw paths. Mixed colors mark blocks where paths cross, and count toward every path they contain.
 var MIX={purple:["red","blue"],green:["blue","yellow"],orange:["red","yellow"],black:["red","blue","yellow"]};
@@ -288,8 +293,8 @@ function showMenu(){
     var open=dev||i===0||doneSet[i-1]||doneSet[i-2]||doneSet[i]; // solving a level opens the next two
     var b=document.createElement("button");b.className="lv"+(doneSet[i]?" done":"")+(open?"":" locked");
     var n=document.createElement("span");n.className="n";n.textContent=i+1;b.appendChild(n);
-    if(L.title){var t=document.createElement("span");t.className="t";t.textContent=L.title;b.appendChild(t);}
-    b.setAttribute("aria-label",L.name+(L.title?", "+L.title:"")+(doneSet[i]?", solved":open?"":", locked. Solve an earlier level to unlock"));
+    if(L.title&&open){var t=document.createElement("span");t.className="t";t.textContent=L.title;b.appendChild(t);}
+    b.setAttribute("aria-label",L.name+(L.title&&open?", "+L.title:"")+(doneSet[i]?", solved":open?"":", locked. Solve an earlier level to unlock"));
     if(open)b.onclick=function(){load(i)};else b.disabled=true;
     w.appendChild(b);
   });
@@ -864,8 +869,32 @@ function edCheck(){
 function openEditor(){
   $("menu").hidden=true;$("game").hidden=true;$("editor").hidden=false;
   $("edsize").value=ed.size;$("edtitle").value=ed.title;
+  var sel=$("edload");sel.innerHTML="";
+  LEVELS.forEach(function(L,i){var o=document.createElement("option");o.value=i;o.textContent=(i+1)+(L.title?" - "+L.title:"");sel.appendChild(o)});
+  sel.value=LEVELS.length-1;
   edTray();edDraw();
 }
+// Load an existing level into the editor: its solution is found with the solver, then painted with the level's givens, walls and ? clues.
+$("edloadgo").onclick=function(){
+  var i=+$("edload").value,Lv=LEVELS[i],res=$("edresult");if(!Lv)return;
+  var Lc=JSON.parse(JSON.stringify(Lv));Lc.walls=Lc.walls||[];Lc.colors.forEach(function(c){Lc.given[c]=Lc.given[c]||[]});
+  var tok=++edToken;$("edmini").innerHTML="";$("edcode").hidden=true;res.textContent="Loading…";
+  var gen=edSolve(Lc);
+  (function step(){
+    if(tok!==edToken)return;
+    var t=Date.now(),r;
+    do{r=gen.next()}while(!r.done&&Date.now()-t<12);
+    if(!r.done){setTimeout(step,0);return}
+    var out=r.value;
+    if(!out.found.length){res.textContent=out.aborted?"That level is too big to load automatically.":"Could not find that level's solution.";return}
+    var n=Lv.size,b=edBlank(n);
+    ed.size=n;ed.title=Lv.title||"";ed.grid=out.found[0].map(function(row){return row.map(function(v){return v||null})});ed.given=b.v;ed.q={};edSt={};
+    Lc.colors.forEach(function(c){Lc.given[c].forEach(function(p){ed.given[p[0]][p[1]]=true});(Lv.rows[c]||[]).forEach(function(v,r2){if(v===Q)ed.q[c+r2]=true})});
+    $("edsize").value=n;$("edtitle").value=ed.title;
+    edChanged();edTray();
+    res.textContent="Loaded level "+(i+1)+".";
+  })();
+};
 $("edopen").onclick=openEditor;
 $("edback").onclick=function(){edToken++;showMenu()};
 $("edsize").onchange=function(){edResize(+this.value)};
