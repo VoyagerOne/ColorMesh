@@ -599,22 +599,15 @@ function denied(r,c){
 // A single tapped block joins a path on its own only when there is exactly one block it could join (no guessing between two).
 function autoLink(r,c){
   if(solved||pick==="x")return;
-  var cols=mem(pick).filter(function(col){return PRIMS.indexOf(col)>=0&&mem(grid[r][c]).indexOf(col)>=0});
-  if(!cols.length)return;
-  var cand=cols.map(function(col){
-    var cs=[];
+  var added=false;
+  mem(pick).forEach(function(col){
+    if(PRIMS.indexOf(col)<0||mem(grid[r][c]).indexOf(col)<0)return;
+    var cands=[];
     D4.forEach(function(d){var q=[r+d[0],c+d[1]];
       if(q[0]<0||q[1]<0||q[0]>=grid.length||q[1]>=grid.length)return;
-      if(mem(grid[q[0]][q[1]]).indexOf(col)>=0&&lkDeg(col,q)<2)cs.push(q)});
-    return cs;
+      if(mem(grid[q[0]][q[1]]).indexOf(col)>=0&&lkDeg(col,q)<2)cands.push(q)});
+    if(cands.length===1&&addLink(col,[r,c],cands[0]))added=true;
   });
-  // every color of the block needs exactly one place to join, and it must be the same neighbor, so a mixed block never ends up half joined
-  for(var i=0;i<cols.length;i++){
-    if(cand[i].length!==1)return;
-    if(cand[i][0][0]!==cand[0][0][0]||cand[i][0][1]!==cand[0][0][1])return;
-  }
-  var added=false;
-  cols.forEach(function(col,i){if(addLink(col,[r,c],cand[i][0]))added=true});
   if(added){drawBoard();check()}
 }
 function place(r,c){var had=grid[r][c];applyCell(r,c,"toggle");if(grid[r][c]&&grid[r][c]!==had)autoLink(r,c)}
