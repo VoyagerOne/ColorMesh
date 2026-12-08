@@ -634,10 +634,10 @@ function cellFromPoint(x,y){
       drag={id:e.pointerId,x:e.clientX,y:e.clientY,last:rc[0]+","+rc[1],mode:(on&&!locked[rc[0]][rc[1]])?"erase":"paint",xt:true};
       applyCell(rc[0],rc[1],"toggle");return;
     }
-    var own=had===pick||(PRIMS.indexOf(pick)>=0&&holds(had,pick));
-    drag={id:e.pointerId,x:e.clientX,y:e.clientY,last:rc[0]+","+rc[1],cell:rc,from:rc,own:own,moved:false};
-    // a tap on an empty block places it at once; a tap on a block of your color waits to see whether you slide
-    if(!own)applyCell(rc[0],rc[1],"toggle");
+    var blk=!!had&&had!=="wall",own=blk&&(had===pick||(PRIMS.indexOf(pick)>=0&&holds(had,pick)));
+    drag={id:e.pointerId,x:e.clientX,y:e.clientY,last:rc[0]+","+rc[1],cell:rc,from:rc,own:own,hold:blk,had:had,moved:false};
+    // a tap on an empty block places it at once; on an existing block it waits to see whether you slide (a slide draws in that block's own color)
+    if(!blk)applyCell(rc[0],rc[1],"toggle");
   });
   // The cells a finger passes through between two touch points, with no gaps: sampled finely, and a corner-to-corner jump goes through the block the line passes nearest.
   var cellsBetween=function(x0,y0,x1,y1,w){
@@ -674,6 +674,7 @@ function cellFromPoint(x,y){
         var rc=seq[i],k=rc[0]+","+rc[1];if(k===drag.last)continue;
         drag.last=k;
         if(drag.xt){applyCell(rc[0],rc[1],drag.mode);if(solved)break;continue}
+        if(!drag.moved&&drag.hold&&drag.had!==pick&&LEVELS[cur].colors.indexOf(drag.had)>=0){pick=drag.had;drawTray()}
         drag.moved=true;
         var A=drag.cell;
         applyCell(rc[0],rc[1],"paint");
@@ -691,7 +692,7 @@ function cellFromPoint(x,y){
   });
   var end=function(e){if(drag&&e.pointerId===drag.id){try{b.releasePointerCapture(e.pointerId)}catch(x){}
     // lifting after a plain tap on a block of your color erases it
-    if(e.type==="pointerup"&&!drag.xt&&!drag.moved&&!solved){if(drag.own)applyCell(drag.from[0],drag.from[1],"toggle");else autoLink(drag.from[0],drag.from[1])}
+    if(e.type==="pointerup"&&!drag.xt&&!drag.moved&&!solved){if(drag.hold){applyCell(drag.from[0],drag.from[1],"toggle");if(!drag.own)autoLink(drag.from[0],drag.from[1])}else autoLink(drag.from[0],drag.from[1])}
     drag=null}};
   b.addEventListener("pointerup",end);b.addEventListener("pointercancel",end);
 })();
