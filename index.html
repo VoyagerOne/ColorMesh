@@ -107,10 +107,10 @@ h1 span{background:linear-gradient(90deg,var(--red),var(--purple),var(--blue));-
 <ul>
 <li>Tap to place a single block of the selected color. Tap it again to erase it.</li>
 <li>To make a path, slide your finger (or hold the mouse) from one block to the next. A single tapped block only joins on its own when there is just one block it could connect to. Otherwise, slide to join them.</li>
-<li>The numbers to the right of a row tell you how many blocks of that color the row uses. A <b>?</b> means one or more. If a row shows no number for a color, it has none of that color.</li>
-<li>Each color makes one path. A path is one unbroken line that starts and ends at the edge of the grid.</li>
+<li>The numbers to the right of a row tell you how many blocks of that color the row uses. A <b>?</b> means one or more.</li>
+<li>Each primary color (Red, Blue, Yellow) makes one path. A path is one unbroken line that starts and ends at the edge of the grid.</li>
 <li>A path cannot branch off.</li>
-<li>Gray blocks are walls. Blocks that are already placed are locked.</li>
+<li>Blocks that are already placed are locked.</li>
 <li>Where two paths cross, their colors mix: red + blue = purple, red + yellow = orange, and blue + yellow = green. Place one color on top of the other and the block mixes automatically. Tap a block that already has your color to erase it. A mixed block counts toward both of its paths, and it has its own number.</li>
 <li>Every puzzle has one unique solution. There is no guess work.</li>
 </ul>
@@ -148,12 +148,12 @@ h1 span{background:linear-gradient(90deg,var(--red),var(--purple),var(--blue));-
 var Q="?";
 var LEVELS=[
  {name:"Level 1",title:"The Red Thin Line",size:5,colors:["red"],given:{},
-  hint:"Create a red path: tap to place blocks, then slide from one block to the next to connect them. The number to the right shows how many blocks to use. Rows with no number stay empty.",
+  hint:"Tap to place blocks, then slide from one block to the next to connect them. The number to the right shows how many blocks to use.",
   rows:{red:[null,null,5,null,null]}},
  {name:"Level 2",title:"Door",size:5,colors:["red"],given:{red:[[2,4]]},hint:"The path must be one unbroken line that starts and ends at the edge. Placed blocks are locked.",
   rows:{red:[5,2,1,2,5]}},
  {name:"Level 3",title:"Dual Paths",size:5,colors:["red","blue"],given:{},walls:[[0,0],[2,2]],
-  hint:"A path must not branch off. Gray blocks are walls.",
+  hint:"A path must not branch off.",
   rows:{red:[null,null,4,3,null],blue:[1,5,null,null,null]}},
  {name:"Level 4",title:"Intersection",size:5,colors:["red","blue","purple"],given:{blue:[[0,2]]},
   hint:"If 2 paths intersect, they mix and create a new color. Red + blue = purple. Place one color on top of the other to mix them.",
