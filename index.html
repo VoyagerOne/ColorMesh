@@ -66,6 +66,9 @@ h1 span{background:linear-gradient(90deg,var(--red),var(--purple),var(--blue));-
 .sw{width:46px;height:46px;border:0;border-radius:32%;cursor:pointer;padding:0}
 .tray.many .sw{width:38px;height:38px}
 .tray.rows{flex-direction:column;align-items:flex-start;gap:10px}
+.mixkey{display:flex;flex-direction:column;gap:8px;font-size:1rem;font-weight:700;color:var(--muted);margin-top:6px;padding-top:12px;border-top:1px solid var(--muted);align-self:stretch}
+.mixkey span{display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
+.mixkey i{display:inline-block;width:20px;height:20px;border-radius:5px;border:1px solid rgba(0,0,0,.25)}
 .trow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;width:100%}
 .trow .clr{margin-left:auto;padding:8px 12px}
 .trow .clr.arm{background:#c62a3a;border-color:#c62a3a;color:#fff;font-weight:700}
@@ -106,7 +109,7 @@ h1 span{background:linear-gradient(90deg,var(--red),var(--purple),var(--blue));-
 <div class="rules" id="rules" hidden>
 <ul>
 <li>Tap to place a single block of the selected color. Tap it again to erase it.</li>
-<li>To make a path, slide your finger (or hold the mouse) from one block to the next. A single tapped block only joins on its own when there is just one block it could connect to. Otherwise, slide to join them.</li>
+<li>To make a path, slide your finger (or hold the mouse) from one block to the next. A single tapped block only joins on its own when there is just one block it could connect to. Otherwise, slide to join them. Slide over a connection again to take that color's connection away.</li>
 <li>The numbers to the right of a row tell you how many blocks of that color the row uses. A <b>?</b> means one or more.</li>
 <li>Each primary color (Red, Blue, Yellow) makes one path. A path is one unbroken line that starts and ends at the edge of the grid.</li>
 <li>A path cannot branch off.</li>
@@ -323,6 +326,19 @@ function drawTray(){
   x.onclick=function(){pick="x";drawTray()};r1.appendChild(x);
   var cb=document.createElement("button");cb.className="act clr";cb.id="clear";cb.textContent=clearTimer?"Confirm?":"Clear";if(clearTimer)cb.classList.add("arm");cb.onclick=clearClick;r1.appendChild(cb);
   t.appendChild(r1);if(r2.children.length)t.appendChild(r2);
+  // a small key for the mixed colors this level uses (black is left out)
+  var mixes=["purple","green","orange"].filter(function(m){return L.colors.indexOf(m)>=0});
+  if(mixes.length){
+    var key=document.createElement("div");key.className="mixkey";
+    var dot=function(c){return'<i style="background:'+HEX[c]+'"></i>'};
+    var nm=function(c){return c.charAt(0).toUpperCase()+c.slice(1)};
+    mixes.forEach(function(m){
+      var sp=document.createElement("span");
+      sp.innerHTML=dot(MIX[m][0])+"+"+dot(MIX[m][1])+"="+dot(m);sp.setAttribute("aria-label",nm(MIX[m][0])+" plus "+nm(MIX[m][1])+" makes "+nm(m));
+      key.appendChild(sp);
+    });
+    t.appendChild(key);
+  }
 }
 function rowCount(c,r){var n=0;for(var k=0;k<grid.length;k++)if(grid[r][k]===c)n++;return n}
 function rowOk(L,c,r){
@@ -458,7 +474,7 @@ function coverPaths(col){
 }
 var links={};
 // Paths are drawn by sliding from one block to the next: a link joins two touching blocks of one color. A single tap never links.
-var lk={};
+var lk={},lkAge={},lkN=0;
 function lkKey(col,a,b){var x=a[0]+","+a[1],y=b[0]+","+b[1];return x<y?col+"|"+x+"|"+y:col+"|"+y+"|"+x}
 function lkHas(col,a,b){return !!lk[lkKey(col,a,b)]}
 function lkDeg(col,p){var n=0;D4.forEach(function(d){if(lkHas(col,p,[p[0]+d[0],p[1]+d[1]]))n++});return n}
@@ -471,7 +487,27 @@ function lkReach(col,a,b){
 // A block can join at most two others of its color, and a link may not close the path into a loop.
 function addLink(col,a,b){
   if(lkHas(col,a,b)||lkDeg(col,a)>=2||lkDeg(col,b)>=2||lkReach(col,a,b))return false;
-  lk[lkKey(col,a,b)]=1;return true;
+  lk[lkKey(col,a,b)]=1;lkAge[lkKey(col,a,b)]=++lkN;return true;
+}
+// Connecting a block that already has two connections of this color lets go of one of them: a connection shared with another color goes first, otherwise the older one.
+function lkShared(col,a,b){var n=0;PRIMS.forEach(function(c){if(c!==col&&lkHas(c,a,b))n++});return n}
+function linkBreaking(col,a,b,protect){
+  if(lkHas(col,a,b))return false;
+  var freed=[];
+  var undo=function(){freed.forEach(function(k){lk[k]=1});};
+  var ends=[a,b];
+  for(var e=0;e<2;e++){
+    var p=ends[e];
+    while(lkDeg(col,p)>=2){
+      var cands=[];
+      D4.forEach(function(d){var q=[p[0]+d[0],p[1]+d[1]];if(lkHas(col,p,q)&&!protect[lkKey(col,p,q)])cands.push(q)});
+      if(!cands.length){undo();return false}
+      cands.sort(function(x,y){var sx=lkShared(col,p,x),sy=lkShared(col,p,y);if(sx!==sy)return sy-sx;return(lkAge[lkKey(col,p,x)]||0)-(lkAge[lkKey(col,p,y)]||0)});
+      var k=lkKey(col,p,cands[0]);freed.push(k);delete lk[k];
+    }
+  }
+  if(lkReach(col,a,b)){undo();return false}
+  lk[lkKey(col,a,b)]=1;lkAge[lkKey(col,a,b)]=++lkN;return true;
 }
 function unlinkCell(col,p){D4.forEach(function(d){delete lk[lkKey(col,p,[p[0]+d[0],p[1]+d[1]])]})}
 // The one path a color's links make through all of its blocks (both ends on the edge), or null.
@@ -525,7 +561,12 @@ function track(r,c,v){
     if(rr<0||cc<0||rr>=grid.length||cc>=grid.length)return;
     var shared=links[r+","+c+">"+rr+","+cc];
     if(!shared||!shared.length)return;
-    var a=document.createElement("i");a.className="am "+d[0];a.style.background=HEX[mixOf(shared)];t.appendChild(a);has[d[0]]=1;
+    // Next to a black block, a connection that only carries some of the neighbor's colors (e.g. just yellow into an orange block) is not drawn as a split-color stub:
+    // the black block's side stays black and the neighbor's side keeps its own color.
+    var nv=grid[rr][cc],col=HEX[mixOf(shared)];
+    if(v==="black"&&mem(nv).some(function(x){return shared.indexOf(x)<0}))col=HEX.black;
+    else if(nv==="black"&&mem(v).some(function(x){return shared.indexOf(x)<0}))col=HEX[v];
+    var a=document.createElement("i");a.className="am "+d[0];a.style.background=col;t.appendChild(a);has[d[0]]=1;
   });
   // A mixed block is a square the same width as the tracks running through it; only corners with no track attached stay rounded.
   if(mixed){var R="32%";n.style.borderRadius=[(has.u||has.l)?0:R,(has.u||has.r)?0:R,(has.d||has.r)?0:R,(has.d||has.l)?0:R].join(" ")}
@@ -638,7 +679,7 @@ function cellFromPoint(x,y){
       applyCell(rc[0],rc[1],"toggle");return;
     }
     var blk=!!had&&had!=="wall",own=blk&&(had===pick||(PRIMS.indexOf(pick)>=0&&holds(had,pick)));
-    drag={id:e.pointerId,x:e.clientX,y:e.clientY,last:rc[0]+","+rc[1],cell:rc,from:rc,own:own,hold:blk,had:had,moved:false};
+    drag={id:e.pointerId,x:e.clientX,y:e.clientY,last:rc[0]+","+rc[1],cell:rc,from:rc,own:own,hold:blk,had:had,moved:false,made:{}};
     // a tap on an empty block places it at once; on an existing block it waits to see whether you slide (a slide draws in that block's own color)
     if(!blk)applyCell(rc[0],rc[1],"toggle");
   });
@@ -677,17 +718,23 @@ function cellFromPoint(x,y){
         var rc=seq[i],k=rc[0]+","+rc[1];if(k===drag.last)continue;
         drag.last=k;
         if(drag.xt){applyCell(rc[0],rc[1],drag.mode);if(solved)break;continue}
-        if(!drag.moved&&drag.hold&&drag.had!==pick&&LEVELS[cur].colors.indexOf(drag.had)>=0){pick=drag.had;drawTray()}
+        if(!drag.moved&&drag.hold&&drag.had!==pick&&LEVELS[cur].colors.indexOf(drag.had)>=0&&!mem(pick).every(function(c){return mem(drag.had).indexOf(c)>=0})){pick=drag.had;drawTray()}
         drag.moved=true;
-        var A=drag.cell;
-        applyCell(rc[0],rc[1],"paint");
+        var A=drag.cell,cv=grid[rc[0]][rc[1]];
+        // a block that is already part of the color being drawn (e.g. a red block while drawing orange) is left as it is; it only gets linked
+        if(!(cv&&cv!=="wall"&&mem(cv).every(function(c){return mem(pick).indexOf(c)>=0})))applyCell(rc[0],rc[1],"paint");
         if(solved)break;
         if(Math.abs(A[0]-rc[0])+Math.abs(A[1]-rc[1])===1){
-          var added=false;
-          mem(pick).forEach(function(col){
-            if(PRIMS.indexOf(col)>=0&&holds(grid[A[0]][A[1]],col)&&holds(grid[rc[0]][rc[1]],col)&&addLink(col,A,rc))added=true;
-          });
-          if(added){drawBoard();check();if(solved)break}
+          var changed=false;
+          var both=mem(pick).filter(function(col){return PRIMS.indexOf(col)>=0&&holds(grid[A[0]][A[1]],col)&&holds(grid[rc[0]][rc[1]],col)});
+          var have=both.filter(function(col){return lkHas(col,A,rc)});
+          if(both.length&&have.length===both.length){
+            // sliding again over a connection you drew earlier takes that color's connection away (ones made in this same slide stay)
+            have.forEach(function(col){var key=lkKey(col,A,rc);if(!drag.made[key]){delete lk[key];changed=true}});
+          }else{
+            both.forEach(function(col){if(linkBreaking(col,A,rc,drag.made)){drag.made[lkKey(col,A,rc)]=1;changed=true}});
+          }
+          if(changed){drawBoard();check();if(solved)break}
         }
         drag.cell=rc;
       }
