@@ -590,6 +590,35 @@ function drawBoard(){
     }
     b.appendChild(clueEl(L,r));
   }
+  updateWhy();
+}
+// When every row count is right but the level isn't solved, say why in the description box.
+function whyNot(){
+  var L=LEVELS[cur];
+  for(var i=0;i<L.colors.length;i++)for(var r=0;r<L.size;r++)if(!rowOk(L,L.colors[i],r))return"";
+  if(isSolved())return"";
+  var s=L.size,onE=function(p){return p[0]===0||p[1]===0||p[0]===s-1||p[1]===s-1};
+  for(var j=0;j<PRIMS.length;j++){
+    var col=PRIMS[j];if(L.colors.indexOf(col)<0)continue;
+    var cs=colCells(col),n=cs.length;
+    if(n<2||linkedPath(col))continue;
+    var loose=0,ends=[];
+    cs.forEach(function(p){var d=lkDeg(col,p);if(d===0)loose++;if(d===1)ends.push(p)});
+    if(loose)return"A path has "+(loose===1?"a block":"blocks")+" not connected to the rest. Slide from one block to the next to link them.";
+    var seen={},q=[cs[0]],cnt=0;seen[cs[0]]=1;
+    while(q.length){var p=q.pop();cnt++;D4.forEach(function(d){var t=[p[0]+d[0],p[1]+d[1]];if(lkHas(col,p,t)&&!seen[t]){seen[t]=1;q.push(t)}})}
+    if(cnt<n)return"A path is broken into more than one piece. Link the pieces into one unbroken path.";
+    if(ends.length===2&&(!onE(ends[0])||!onE(ends[1])))return"A path must start and end at the edge of the grid.";
+    return"A path isn’t one single line yet. Check its connections.";
+  }
+  return"The blocks are placed, but the paths aren’t connected correctly yet.";
+}
+function updateWhy(){
+  try{
+    if(drag)return;
+    var L=LEVELS[cur],h=$("hint"),w=$("game").hidden?"":whyNot();
+    if(w){h.textContent=w;h.hidden=false}else{h.textContent=L.hint;h.hidden=!L.hint}
+  }catch(e){}
 }
 
 // Clear board asks for a second tap so a stray press cannot wipe the puzzle.
@@ -743,7 +772,7 @@ function cellFromPoint(x,y){
   var end=function(e){if(drag&&e.pointerId===drag.id){try{b.releasePointerCapture(e.pointerId)}catch(x){}
     // lifting after a plain tap on a block of your color erases it
     if(e.type==="pointerup"&&!drag.xt&&!drag.moved&&!solved){if(drag.hold){applyCell(drag.from[0],drag.from[1],"toggle");if(!drag.own)autoLink(drag.from[0],drag.from[1])}else autoLink(drag.from[0],drag.from[1])}
-    drag=null}};
+    drag=null;updateWhy()}};
   b.addEventListener("pointerup",end);b.addEventListener("pointercancel",end);
 })();
 // One unbroken path through every block of the color, both ends on the edge. It may run beside itself but never closes into a loop.
