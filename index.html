@@ -561,11 +561,7 @@ function track(r,c,v){
     if(rr<0||cc<0||rr>=grid.length||cc>=grid.length)return;
     var shared=links[r+","+c+">"+rr+","+cc];
     if(!shared||!shared.length)return;
-    // Next to a black block, a connection that only carries some of the neighbor's colors (e.g. just yellow into an orange block) is not drawn as a split-color stub:
-    // the black block's side stays black and the neighbor's side keeps its own color.
-    var nv=grid[rr][cc],col=HEX[mixOf(shared)];
-    if(v==="black"&&mem(nv).some(function(x){return shared.indexOf(x)<0}))col=HEX.black;
-    else if(nv==="black"&&mem(v).some(function(x){return shared.indexOf(x)<0}))col=HEX[v];
+    var col=HEX[mixOf(shared)];
     var a=document.createElement("i");a.className="am "+d[0];a.style.background=col;t.appendChild(a);has[d[0]]=1;
   });
   // A mixed block is a square the same width as the tracks running through it; only corners with no track attached stay rounded.
@@ -671,7 +667,7 @@ function denied(r,c){
 }
 // A single tapped block joins a path on its own only when there is exactly one block it could join (no guessing between two).
 function autoLink(r,c){
-  if(solved||pick==="x")return;
+  if(solved||pick==="x"||pick==="black")return; // a black block sits where all three paths cross, so it never guesses its links
   var added=false;
   mem(pick).forEach(function(col){
     if(PRIMS.indexOf(col)<0||mem(grid[r][c]).indexOf(col)<0)return;
