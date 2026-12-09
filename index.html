@@ -88,6 +88,7 @@ h1 span{background:linear-gradient(90deg,var(--red),var(--purple),var(--blue));-
 .edbtns{display:flex;flex-wrap:wrap;gap:8px}.edbtns .act{margin-left:0}
 .edresult{font-weight:700;margin:12px 0}
 #edgiv[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.sw.ers{background:#fff;border:2px solid var(--line)}
 .sw.er{background:var(--panel);border:2px solid var(--line);font-size:1.6rem;line-height:1;color:var(--ink)}
 #edmini p{font-size:.85rem;color:var(--muted);margin:0 0 6px}
 .mini{display:grid;gap:2px;width:150px;margin-bottom:12px}
@@ -321,6 +322,9 @@ function drawTray(){
     b.setAttribute("aria-label",c+" block");b.setAttribute("aria-pressed",c===pick);
     b.onclick=function(){pick=c;drawTray()};(PRIMS.indexOf(c)>=0?r1:r2).appendChild(b);
   });
+  var er=document.createElement("button");er.className="sw ers";
+  er.setAttribute("aria-label","Eraser: remove blocks");er.setAttribute("aria-pressed",pick==="erase");
+  er.onclick=function(){pick="erase";drawTray()};r1.appendChild(er);
   var x=document.createElement("button");x.className="sw er";x.textContent="\u00d7";
   x.setAttribute("aria-label","X mark: note an empty square");x.setAttribute("aria-pressed",pick==="x");
   x.onclick=function(){pick="x";drawTray()};r1.appendChild(x);
@@ -631,6 +635,16 @@ function clearClick(){
 // mode: "toggle" (a tap), "paint" (dragging adds the color) or "erase" (dragging removes it).
 function applyCell(r,c,mode){
   if(solved||locked[r][c])return false;
+  if(pick==="erase"){
+    // the eraser removes a block (and its connections), or an X note
+    if(grid[r][c]&&grid[r][c]!=="wall"){
+      grid[r][c]=null;
+      PRIMS.forEach(function(col){delete st[col+r+","+c];unlinkCell(col,[r,c])});
+      placeSound(null);drawBoard();check();return true;
+    }
+    if(marks[r][c]){marks[r][c]=false;drawBoard();return true}
+    return false;
+  }
   if(pick==="x"){
     // X marks are the player's own notes on empty squares; they never count toward the solution.
     if(grid[r][c]){
@@ -671,7 +685,7 @@ function denied(r,c){
 }
 // A single tapped block joins a path on its own only when there is exactly one block it could join (no guessing between two).
 function autoLink(r,c){
-  if(solved||pick==="x")return;
+  if(solved||pick==="x"||pick==="erase")return;
   var added=false;
   mem(pick).forEach(function(col){
     if(PRIMS.indexOf(col)<0||mem(grid[r][c]).indexOf(col)<0)return;
@@ -702,6 +716,10 @@ function cellFromPoint(x,y){
     e.preventDefault();
     try{b.setPointerCapture(e.pointerId)}catch(x){}
     var had=grid[rc[0]][rc[1]];
+    if(pick==="erase"){
+      drag={id:e.pointerId,x:e.clientX,y:e.clientY,last:rc[0]+","+rc[1],mode:"paint",xt:true};
+      applyCell(rc[0],rc[1],"toggle");return;
+    }
     if(pick==="x"){
       var on=!had&&marks[rc[0]][rc[1]];
       drag={id:e.pointerId,x:e.clientX,y:e.clientY,last:rc[0]+","+rc[1],mode:(on&&!locked[rc[0]][rc[1]])?"erase":"paint",xt:true};
