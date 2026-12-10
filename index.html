@@ -184,8 +184,8 @@ var LEVELS=[
   rows:{red:[null,3,null,null,null],blue:[1,null,1,1,null],yellow:[1,null,1,1,null],purple:[null,1,null,null,null],orange:[null,1,null,null,null],green:[null,null,null,1,1]}},
  {name:"Level 13",title:"Plug",size:6,colors:["red","blue","purple"],given:{red:[[4,5]]},walls:[[2,1],[4,1]],hint:"",
   rows:{red:[null,null,1,null,1,null],blue:[null,5,1,null,1,5],purple:[null,null,3,1,3,null]}},
- {name:"Level 14",title:"Radiator",size:7,colors:["red","yellow","orange"],given:{orange:[[0,6],[1,3],[5,4],[6,1]]},walls:[[0,4],[6,3]],hint:"",
-  rows:{red:[4,2,3,3,3,3,null],yellow:[1,4,4,4,4,3,5],orange:[1,1,null,null,null,1,1]}},
+ {name:"Level 14",title:"Common Ground",size:5,colors:["red","blue","purple"],given:{blue:[[2,0]]},hint:"",
+  rows:{red:[2,1,1,1,2],blue:[1,3,1,1,2],purple:[null,null,null,null,1]}},
  {name:"Level 15",title:"Intertwine",size:7,colors:["red","blue","yellow","purple","orange","green"],given:{red:[[0,6]]},walls:[[1,0],[5,0]],hint:"",
   rows:{red:[4,null,null,4,null,null,null],blue:[null,null,4,1,null,Q,null],yellow:[null,5,1,1,5,null,null],purple:[null,null,1,null,null,null,null],orange:[null,1,null,null,null,null,null],green:[null,null,null,null,1,null,null]}},
  {name:"Level 16",title:"Portal",size:7,colors:["red","blue","purple"],given:{blue:[[0,6],[2,0],[2,1],[6,6]]},hint:"",
@@ -194,8 +194,8 @@ var LEVELS=[
   rows:{blue:[6,3,5,6,4,5,5,7]}},
  {name:"Level 18",title:"Squiggly Worm",size:6,colors:["red"],given:{red:[[0,0],[2,2],[4,0]]},walls:[[5,2]],hint:"",
   rows:{red:[2,1,2,3,3,2]}},
- {name:"Level 19",title:"Common Ground",size:5,colors:["red","blue","purple"],given:{blue:[[2,0]]},hint:"",
-  rows:{red:[2,1,1,1,2],blue:[1,3,1,1,2],purple:[null,null,null,null,1]}},
+ {name:"Level 19",title:"Radiator",size:7,colors:["red","yellow","orange"],given:{orange:[[0,6],[1,3],[5,4],[6,1]]},walls:[[0,4],[6,3]],hint:"",
+  rows:{red:[4,2,3,3,3,3,null],yellow:[1,4,4,4,4,3,5],orange:[1,1,null,null,null,1,1]}},
  {name:"Level 20",title:"It's Complicated...",size:7,colors:["red","blue","yellow","purple","orange","green"],given:{red:[[0,4],[6,5]],yellow:[[0,1],[6,6]]},hint:"",
   rows:{red:[1,1,1,null,1,null,1],blue:[null,3,1,null,1,3,null],yellow:[1,null,1,2,1,null,1],purple:[null,1,null,null,null,1,null],orange:[null,null,null,1,null,null,null],green:[null,1,null,3,null,1,null]}},
  {name:"Level 21",title:"Hub",size:7,colors:["red","blue","yellow","purple","orange","green","black"],given:{yellow:[[0,3]],black:[[3,4]]},walls:[[6,2]],hint:"",
@@ -291,6 +291,10 @@ try{sols=JSON.parse(localStorage.getItem("colormesh-sols-v1")||"{}")||{}}catch(e
 try{if(!localStorage.getItem("colormesh-ins2")){
   var sh=function(o){var n={};Object.keys(o).forEach(function(k){var i=+k;n[i>=1?i+1:i]=o[k]});return n};
   doneSet=sh(doneSet);sols=sh(sols);localStorage.setItem("colormesh-done-v2",JSON.stringify(doneSet));localStorage.setItem("colormesh-sols-v1",JSON.stringify(sols));localStorage.setItem("colormesh-ins2","1")}}catch(e){}
+// Levels 14 and 19 swapped places: swap their saved progress too (once).
+try{if(!localStorage.getItem("colormesh-swap1419")){
+  [doneSet,sols].forEach(function(o){var x=o[13],y=o[18];delete o[13];delete o[18];if(y!==undefined)o[13]=y;if(x!==undefined)o[18]=x});
+  localStorage.setItem("colormesh-done-v2",JSON.stringify(doneSet));localStorage.setItem("colormesh-sols-v1",JSON.stringify(sols));localStorage.setItem("colormesh-swap1419","1")}}catch(e){}
 function saveSols(){try{localStorage.setItem("colormesh-sols-v1",JSON.stringify(sols))}catch(e){}}
 function saveDone(){try{localStorage.setItem("colormesh-done-v2",JSON.stringify(doneSet))}catch(e){}}
 // Developer shortcut: triple-click the title (or add #dev to the address) to unlock every level. Repeat to turn it off.
