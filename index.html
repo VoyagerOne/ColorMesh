@@ -164,42 +164,41 @@ var LEVELS=[
  {name:"Level 5",title:"Intersection",size:5,colors:["red","blue","purple"],given:{blue:[[0,2]]},
   hint:"If 2 paths intersect, they mix and create a new color. Red + blue = purple. Place one color on top of the other to mix them.",
   rows:{red:[null,null,4,null,null],blue:[1,1,null,1,1],purple:[null,null,1,null,null]}},
- {name:"Level 6",title:"Combine",size:5,colors:["red","blue","purple"],given:{blue:[[1,3]]},
-  hint:"Use everything so far. A red ? means 1 or more red blocks, and the purple block is where the paths cross.",
-  rows:{red:[null,null,null,Q,null],blue:[1,1,1,null,1],purple:[null,null,null,1,null]}},
- {name:"Level 7",title:"Merging",size:5,colors:["red","blue","purple"],given:{blue:[[0,4]]},walls:[[3,3],[4,1]],
+ {name:"Level 6",title:"Merging",size:5,colors:["red","blue","purple"],given:{blue:[[0,4]]},walls:[[3,3],[4,1]],
   hint:"Every Puzzle has one unique solution. There is no guess work.",
   rows:{red:[2,null,null,null,3],blue:[2,null,null,2,null],purple:[1,1,1,1,null]}},
- {name:"Level 8",title:"Links",size:5,colors:["red","blue","purple"],given:{red:[[0,4],[3,4]],blue:[[4,1],[4,3]]},walls:[[4,2]],
+ {name:"Level 7",title:"Links",size:5,colors:["red","blue","purple"],given:{red:[[0,4],[3,4]],blue:[[4,1],[4,3]]},walls:[[4,2]],
   hint:"",
   rows:{red:[3,1,null,2,null],blue:[null,null,3,1,3],purple:[null,null,1,1,null]}},
- {name:"Level 9",title:"Follow The Yellow Brick Road",size:7,colors:["yellow"],given:{yellow:[[0,0],[6,6]]},
+ {name:"Level 8",title:"Follow The Yellow Brick Road",size:7,colors:["yellow"],given:{yellow:[[0,0],[6,6]]},
   walls:[[2,4],[3,1],[3,4],[4,3],[5,6],[6,3]],hint:"",
   rows:{yellow:[2,4,4,4,4,3,6]}},
- {name:"Level 10",title:"Green Thumb",size:5,colors:["blue","yellow","green"],given:{blue:[[3,0],[3,4]],yellow:[[4,1],[4,3]]},hint:"",
+ {name:"Level 9",title:"Green Thumb",size:5,colors:["blue","yellow","green"],given:{blue:[[3,0],[3,4]],yellow:[[4,1],[4,3]]},hint:"'?' indicates one or more blocks for that color.",
   rows:{blue:[null,null,null,2,null],yellow:[null,null,null,null,2],green:[Q,2,2,2,null]}},
- {name:"Level 11",title:"Meet Me In The Middle",size:5,colors:["red","blue","yellow","black"],given:{red:[[0,0],[4,4]],yellow:[[0,2]],black:[[2,2]]},hint:"Where all three colors cross, the path turns black.",
+ {name:"Level 10",title:"Meet Me In The Middle",size:5,colors:["red","blue","yellow","black"],given:{red:[[0,0],[4,4]],yellow:[[0,2]],black:[[2,2]]},hint:"Where all three colors cross, the path turns black.",
   rows:{red:[1,1,2,2,1],blue:[1,1,2,null,1],yellow:[1,1,null,2,1],black:[null,null,1,1,null]}},
- {name:"Level 12",title:"Skewer",size:5,colors:["red","blue","yellow","purple","orange","green"],given:{purple:[[1,1]],orange:[[1,3]]},hint:"",
+ {name:"Level 11",title:"Skewer",size:5,colors:["red","blue","yellow","purple","orange","green"],given:{purple:[[1,1]],orange:[[1,3]]},hint:"",
   rows:{red:[null,3,null,null,null],blue:[1,null,1,1,null],yellow:[1,null,1,1,null],purple:[null,1,null,null,null],orange:[null,1,null,null,null],green:[null,null,null,1,1]}},
- {name:"Level 13",title:"Plug",size:6,colors:["red","blue","purple"],given:{red:[[4,5]]},walls:[[2,1],[4,1]],hint:"",
+ {name:"Level 12",title:"Plug",size:6,colors:["red","blue","purple"],given:{red:[[4,5]]},walls:[[2,1],[4,1]],hint:"",
   rows:{red:[null,null,1,null,1,null],blue:[null,5,1,null,1,5],purple:[null,null,3,1,3,null]}},
- {name:"Level 14",title:"Common Ground",size:5,colors:["red","blue","purple"],given:{blue:[[2,0]]},hint:"",
+ {name:"Level 13",title:"Common Ground",size:5,colors:["red","blue","purple"],given:{blue:[[2,0]]},hint:"",
   rows:{red:[2,1,1,1,2],blue:[1,3,1,1,2],purple:[null,null,null,null,1]}},
- {name:"Level 15",title:"Intertwine",size:7,colors:["red","blue","yellow","purple","orange","green"],given:{red:[[0,6]]},walls:[[1,0],[5,0]],hint:"",
+ {name:"Level 14",title:"Intertwine",size:7,colors:["red","blue","yellow","purple","orange","green"],given:{red:[[0,6]]},walls:[[1,0],[5,0]],hint:"",
   rows:{red:[4,null,null,4,null,null,null],blue:[null,null,4,1,null,Q,null],yellow:[null,5,1,1,5,null,null],purple:[null,null,1,null,null,null,null],orange:[null,1,null,null,null,null,null],green:[null,null,null,null,1,null,null]}},
- {name:"Level 16",title:"Portal",size:7,colors:["red","blue","purple"],given:{blue:[[0,6],[2,0],[2,1],[6,6]]},hint:"",
+ {name:"Level 15",title:"Portal",size:7,colors:["red","blue","purple"],given:{blue:[[0,6],[2,0],[2,1],[6,6]]},hint:"",
   rows:{red:[3,1,3,1,3,1,3],blue:[3,1,3,1,3,1,3],purple:[1,1,1,null,1,1,1]}},
- {name:"Level 17",title:"Country Road",size:8,colors:["blue"],given:{blue:[[0,0],[1,2],[5,2],[7,7]]},walls:[[0,4],[1,4],[2,4],[3,2],[3,6],[4,0],[4,4],[5,4],[5,7],[6,1],[6,4],[6,7],[7,4]],hint:"",
+ {name:"Level 16",title:"Country Road",size:8,colors:["blue"],given:{blue:[[0,0],[1,2],[5,2],[7,7]]},walls:[[0,4],[1,4],[2,4],[3,2],[3,6],[4,0],[4,4],[5,4],[5,7],[6,1],[6,4],[6,7],[7,4]],hint:"",
   rows:{blue:[6,3,5,6,4,5,5,7]}},
- {name:"Level 18",title:"Squiggly Worm",size:6,colors:["red"],given:{red:[[0,0],[2,2],[4,0]]},walls:[[5,2]],hint:"",
+ {name:"Level 17",title:"Squiggly Worm",size:6,colors:["red"],given:{red:[[0,0],[2,2],[4,0]]},walls:[[5,2]],hint:"",
   rows:{red:[2,1,2,3,3,2]}},
- {name:"Level 19",title:"Radiator",size:7,colors:["red","yellow","orange"],given:{orange:[[0,6],[1,3],[5,4],[6,1]]},walls:[[0,4],[6,3]],hint:"",
+ {name:"Level 18",title:"Radiator",size:7,colors:["red","yellow","orange"],given:{orange:[[0,6],[1,3],[5,4],[6,1]]},walls:[[0,4],[6,3]],hint:"",
   rows:{red:[4,2,3,3,3,3,null],yellow:[1,4,4,4,4,3,5],orange:[1,1,null,null,null,1,1]}},
- {name:"Level 20",title:"It's Complicated...",size:7,colors:["red","blue","yellow","purple","orange","green"],given:{red:[[0,4],[6,5]],yellow:[[0,1],[6,6]]},hint:"",
+ {name:"Level 19",title:"It's Complicated...",size:7,colors:["red","blue","yellow","purple","orange","green"],given:{red:[[0,4],[6,5]],yellow:[[0,1],[6,6]]},hint:"",
   rows:{red:[1,1,1,null,1,null,1],blue:[null,3,1,null,1,3,null],yellow:[1,null,1,2,1,null,1],purple:[null,1,null,null,null,1,null],orange:[null,null,null,1,null,null,null],green:[null,1,null,3,null,1,null]}},
- {name:"Level 21",title:"Hub",size:7,colors:["red","blue","yellow","purple","orange","green","black"],given:{yellow:[[0,3]],black:[[3,4]]},walls:[[6,2]],hint:"",
-  rows:{red:[null,null,null,2,3,null,2],blue:[null,3,null,3,null,null,1],yellow:[1,null,null,null,null,2,null],purple:[null,null,null,null,1,null,null],orange:[null,null,null,null,1,2,null],green:[null,2,1,null,null,1,null],black:[null,null,null,1,null,null,null]}}
+ {name:"Level 20",title:"Hub",size:7,colors:["red","blue","yellow","purple","orange","green","black"],given:{yellow:[[0,3]],black:[[3,4]]},walls:[[6,2]],hint:"",
+  rows:{red:[null,null,null,2,3,null,2],blue:[null,3,null,3,null,null,1],yellow:[1,null,null,null,null,2,null],purple:[null,null,null,null,1,null,null],orange:[null,null,null,null,1,2,null],green:[null,2,1,null,null,1,null],black:[null,null,null,1,null,null,null]}},
+ {name:"Level 21",title:"Weave",size:7,colors:["red","blue","yellow","purple","orange","green"],given:{red:[[6,1]]},hint:"",
+  rows:{red:[1,1,1,null,null,1,1],blue:[1,null,null,1,null,null,4],yellow:[1,null,null,null,1,1,null],purple:[null,null,null,1,Q,1,1],orange:[null,1,1,Q,null,null,null],green:[null,1,1,null,null,null,null]}},
 ];
 // Primary colors draw paths. Mixed colors mark blocks where paths cross, and count toward every path they contain.
 var MIX={purple:["red","blue"],green:["blue","yellow"],orange:["red","yellow"],black:["red","blue","yellow"]};
@@ -295,6 +294,10 @@ try{if(!localStorage.getItem("colormesh-ins2")){
 try{if(!localStorage.getItem("colormesh-swap1419")){
   [doneSet,sols].forEach(function(o){var x=o[13],y=o[18];delete o[13];delete o[18];if(y!==undefined)o[13]=y;if(x!==undefined)o[18]=x});
   localStorage.setItem("colormesh-done-v2",JSON.stringify(doneSet));localStorage.setItem("colormesh-sols-v1",JSON.stringify(sols));localStorage.setItem("colormesh-swap1419","1")}}catch(e){}
+// Level 6 was removed: drop its progress and move later levels up one place (once).
+try{if(!localStorage.getItem("colormesh-rm6")){
+  var up=function(o){var n={};Object.keys(o).forEach(function(k){var i=+k;if(i===5)return;n[i>5?i-1:i]=o[k]});return n};
+  doneSet=up(doneSet);sols=up(sols);localStorage.setItem("colormesh-done-v2",JSON.stringify(doneSet));localStorage.setItem("colormesh-sols-v1",JSON.stringify(sols));localStorage.setItem("colormesh-rm6","1")}}catch(e){}
 function saveSols(){try{localStorage.setItem("colormesh-sols-v1",JSON.stringify(sols))}catch(e){}}
 function saveDone(){try{localStorage.setItem("colormesh-done-v2",JSON.stringify(doneSet))}catch(e){}}
 // Developer shortcut: triple-click the title (or add #dev to the address) to unlock every level. Repeat to turn it off.
