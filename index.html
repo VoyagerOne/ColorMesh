@@ -66,11 +66,20 @@ h1 span{background:linear-gradient(90deg,var(--red),var(--purple),var(--blue));-
 .sw{width:46px;height:46px;border:0;border-radius:32%;cursor:pointer;padding:0}
 .tray.many .sw{width:38px;height:38px}
 .tray.rows{flex-direction:column;align-items:flex-start;gap:10px}
-.mixkey{display:flex;flex-direction:column;gap:8px;font-size:1rem;font-weight:700;color:var(--muted);margin-top:6px;padding-top:12px;border-top:1px solid var(--muted);align-self:stretch}
+.mixkey{display:flex;flex-direction:column;gap:8px;font-size:1rem;font-weight:700;color:var(--muted);}
 .mixkey span{display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
 .mixkey i{display:inline-block;width:20px;height:20px;border-radius:5px;border:1px solid rgba(0,0,0,.25)}
 .trow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;width:100%}
 .trow .clr{margin-left:auto;padding:8px 12px}
+.tailbox{align-self:stretch;margin-top:6px;padding-top:12px;border-top:1px solid var(--muted);display:flex;flex-direction:row;gap:12px;align-items:flex-start}
+.tailbtns{margin-left:auto;display:flex;flex-direction:column;gap:8px;align-items:flex-end;order:2;flex:none}
+.tailbtns .act{margin-left:0;padding:8px 12px;min-width:92px}
+.chkbtn.good{background:#1f9d55;border-color:#1f9d55;color:#fff;font-weight:700}
+.chkbtn.bad{background:#c62a3a;border-color:#c62a3a;color:#fff;font-weight:700}
+.tailbox .mixkey{order:1}
+.hintbtn:disabled,.chkbtn:disabled{opacity:.45;cursor:default}
+.cell.hintpulse{outline:3px solid #f5a623;outline-offset:-3px;animation:hp 1s ease-in-out 3}
+@keyframes hp{50%{background:rgba(245,166,35,.4)}}
 .trow .clr.arm{background:#c62a3a;border-color:#c62a3a;color:#fff;font-weight:700}
 .sw[aria-pressed="true"]{outline:3px solid var(--ink);outline-offset:3px}
 .act{font:inherit;margin-left:auto;padding:8px 14px;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:6px;cursor:pointer}
@@ -200,13 +209,24 @@ var LEVELS=[
  {name:"Level 21",title:"Weave",size:7,colors:["red","blue","yellow","purple","orange","green"],given:{red:[[6,1]]},hint:"",
   rows:{red:[1,1,1,null,null,1,1],blue:[1,null,null,1,null,null,4],yellow:[1,null,null,null,1,1,null],purple:[null,null,null,1,Q,1,1],orange:[null,1,1,Q,null,null,null],green:[null,1,1,null,null,null,null]}},
 ];
+var SOLS={"The Red Thin Line":"...../...../rrrrr/...../.....","Bracket":"...../....r/#...r/rrrrr/.....","Door":"rrrrr/r...r/....r/r...r/rrrrr","Dual Paths":"#...b/bbbbb/rr#rr/.rrr./.....","Intersection":"..b../..b../rrprr/..b../..b..","Merging":"rrpbb/..p../..p../bbp#./.#rrr","Links":"..rrr/..r../bbpb./b.rpr/bb#b.","Follow The Yellow Brick Road":"yy...../.y.yyy./yy.y#y./y#yy#y./y.y#yy./y.y.y.#/yyy#yyy","Green Thumb":".ggg./.g.g./.g.g./bg.gb/.y.y.","Meet Me In The Middle":"r.y.b/r.y.b/rrkbb/yykrr/y.b.r","Skewer":".b.y./rpror/.b.y./.bgy./..g..","Plug":"....../bbbbb./b#pppr/..p.../b#pppr/bbbbb.","Common Ground":"..brr/bbb.r/b...r/b...r/bbprr","Intertwine":"...rrrr/#yyoyyy/.ybpbbb/.ybrrrr/.ygyyyy/#.bbbbb/.......","Portal":"rrrpbbb/r..p..b/bbbprrr/b.....r/bbbprrr/r..p..b/rrrpbbb","Country Road":"bbb.#bbb/..b.#b.b/bbb.#b.b/bb#bbb#b/#b.b#.bb/bbbb#.b#/b#bb#bb#/bbbb#bbb","Squiggly Worm":"rr..../.r..../.rr.../rrr.../rrr.../rr#...","Radiator":"yrrr#ro/yryoyry/yryryry/yryryry/yryryry/yryrory/yoy#yyy","It's Complicated...":".y..r../bgbbpr./.y..br./.ygggoy/..b..ry/..bbbpg/.....ry","Hub":"...y.../bbbgg../....g../.bbbkrr/rprro../ygyoo../.b#rr..","Weave":"ryb..../rog..../rog..../oopb.../y.pp.../y.pr.../.rpbbbb"};
+// (SOLS holds each level's single solution, one string per level, for the Hint button. Rebuild it whenever a level changes.)
 // Primary colors draw paths. Mixed colors mark blocks where paths cross, and count toward every path they contain.
 var MIX={purple:["red","blue"],green:["blue","yellow"],orange:["red","yellow"],black:["red","blue","yellow"]};
 var HEX={orange:"var(--orange)",black:"var(--black)",purple:"var(--purple)",wall:"var(--wall)",red:"var(--red)",blue:"var(--blue)",green:"var(--green)",yellow:"var(--yellow)"};
 var marks=[],st={},stampN=0,cur=0,grid=[],locked=[],pick="red",solved=false;
 var $=function(id){return document.getElementById(id)};
 
+// The number of hints scales with the level: one for every empty square in its solution.
+function hintsFor(i){
+  var str=SOLS[LEVELS[i].title];if(!str)return 5;
+  var n=(str.match(/\./g)||[]).length;
+  return n;
+}
+var checkLabel="",checkTimer=null,checksLeft=5;
+var hintsLeft=0,hintMsg="",hintKeep=false,hintBusy=false;
 function load(i,fresh){
+  checkLabel="";checksLeft=5;clearTimeout(checkTimer);hintsLeft=hintsFor(i);hintMsg="";hintKeep=false;
   cur=i;var L=LEVELS[i];solved=false;if(typeof disarmClear==="function")disarmClear();
   grid=[];locked=[];st={};marks=[];lk={};
   for(var r=0;r<L.size;r++){marks.push(new Array(L.size).fill(false));grid.push(new Array(L.size).fill(null));locked.push(new Array(L.size).fill(false));}
@@ -338,7 +358,13 @@ function drawTray(){
   x.setAttribute("aria-label","X mark: note an empty square");x.setAttribute("aria-pressed",pick==="x");
   x.onclick=function(){pick="x";drawTray()};r1.appendChild(x);
   var cb=document.createElement("button");cb.className="act clr";cb.id="clear";cb.textContent=clearTimer?"Confirm?":"Clear";if(clearTimer)cb.classList.add("arm");cb.onclick=clearClick;r1.appendChild(cb);
+  var hb=document.createElement("button");hb.className="act hintbtn";hb.id="hintbtn";
+  hb.textContent="Hint ("+hintsLeft+")";hb.disabled=hintsLeft<=0||solved;hb.onclick=useHint;
   t.appendChild(r1);if(r2.children.length)t.appendChild(r2);
+  var tail=document.createElement("div");tail.className="tailbox";
+  var kb=document.createElement("button");kb.className="act chkbtn"+(checkLabel==="Good"?" good":checkLabel==="Bad"?" bad":"");kb.id="chkbtn";
+  kb.textContent=checkLabel||"Check ("+checksLeft+")";kb.disabled=!checkLabel&&(checksLeft<=0||solved);kb.onclick=useCheck;
+  var bx=document.createElement("div");bx.className="tailbtns";bx.appendChild(hb);bx.appendChild(kb);tail.appendChild(bx);t.appendChild(tail);
   // a small key for the mixed colors this level uses (black is left out)
   var mixes=["purple","green","orange"].filter(function(m){return L.colors.indexOf(m)>=0});
   if(mixes.length){
@@ -350,8 +376,59 @@ function drawTray(){
       sp.innerHTML=dot(MIX[m][0])+"+"+dot(MIX[m][1])+"="+dot(m);sp.setAttribute("aria-label",nm(MIX[m][0])+" plus "+nm(MIX[m][1])+" makes "+nm(m));
       key.appendChild(sp);
     });
-    t.appendChild(key);
+    tail.appendChild(key);
   }
+}
+// Hints: a few per level (see hintsFor); each marks a square that must stay empty with an X. They use the level's single solution.
+function solutionFor(i,cb){
+  // levels carry their one solution (see SOLS); a level without one (like an editor test) gets no hints
+  var str=SOLS[LEVELS[i].title];if(!str)return cb(null);
+  var N={r:"red",b:"blue",y:"yellow",p:"purple",o:"orange",g:"green",k:"black"};
+  cb(str.split("/").map(function(row){return row.split("").map(function(ch){return ch==="#"?"wall":N[ch]||null})}));
+}
+// Check (5 per level): are the blocks placed so far all where the solution has them? Shows "Good" or "Bad" for a moment.
+function useCheck(){
+  if(checksLeft<=0||solved||checkLabel)return;
+  var at=cur;
+  solutionFor(at,function(sol){
+    if(at!==cur)return;
+    var ok=true;
+    if(!sol)checkLabel="N/A";
+    else{
+      for(var r=0;r<grid.length&&ok;r++)for(var c=0;c<grid.length;c++){var v=grid[r][c];if(v&&v!=="wall"&&v!==sol[r][c]){ok=false;break}}
+      checkLabel=ok?"Good":"Bad";checksLeft--;
+    }
+    clearTimeout(checkTimer);drawTray();
+    checkTimer=setTimeout(function(){checkLabel="";if(cur===at)drawTray()},1500);
+  });
+}
+function useHint(){
+  // A hint marks one square that must stay empty with an X (replacing a mistaken block there, if any).
+  if(solved||hintsLeft<=0)return;
+  var at=cur;
+  solutionFor(at,function(sol){
+    if(at!==cur||solved)return;
+    var S=LEVELS[at].size,withBlock=[],plain=[];
+    if(sol)for(var r=0;r<S;r++)for(var c=0;c<S;c++){
+      if(sol[r][c]||locked[r][c]||marks[r][c])continue;
+      if(grid[r][c]&&grid[r][c]!=="wall")withBlock.push([r,c]);else plain.push([r,c]);
+    }
+    var pool=withBlock.length?withBlock:plain,msg="",hit=null,removed=false;
+    if(!sol)msg="Sorry, no hint is available for this level.";
+    else if(!pool.length)msg="Every empty square is already marked.";
+    else{
+      var p=pool[Math.floor(Math.random()*pool.length)],r2=p[0],c2=p[1];
+      removed=!!grid[r2][c2];
+      if(removed){grid[r2][c2]=null;PRIMS.forEach(function(col){delete st[col+r2+","+c2];unlinkCell(col,[r2,c2])})}
+      marks[r2][c2]=true;hintsLeft--;hit=p;
+      msg=(removed?"A block didn’t belong in row ":"Row ")+(r2+1)+", column "+(c2+1)+(removed?". It was replaced with an X.":" must stay empty. Marked with an X.");
+      placeSound(null);
+    }
+    if(removed)check();
+    if(!hit){hintMsg=msg;hintKeep=true}   // the description only changes when no hint could be given
+    drawBoard();drawTray();
+    if(hit){var el=$("board").querySelectorAll(".cell")[hit[0]*S+hit[1]];if(el)el.classList.add("hintpulse")}
+  });
 }
 function rowCount(c,r){var n=0;for(var k=0;k<grid.length;k++)if(grid[r][k]===c)n++;return n}
 function rowOk(L,c,r){
@@ -611,6 +688,7 @@ function whyNot(){
 function updateWhy(){
   try{
     if(drag)return;
+    if(hintMsg){if(hintKeep){hintKeep=false;var hh=$("hint");hh.textContent=hintMsg;hh.hidden=false;return}hintMsg=""}
     var L=LEVELS[cur],h=$("hint"),w=$("game").hidden?"":whyNot();
     if(w){h.textContent=w;h.hidden=false}else{h.textContent=L.hint;h.hidden=!L.hint}
   }catch(e){}
