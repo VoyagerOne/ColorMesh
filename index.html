@@ -73,7 +73,7 @@ h1 span{background:linear-gradient(90deg,var(--red),var(--purple),var(--blue));-
 .trow .clr{margin-left:auto;padding:8px 12px}
 .tailbox{align-self:stretch;margin-top:6px;padding-top:12px;border-top:1px solid var(--muted);display:flex;flex-direction:row;gap:12px;align-items:flex-start}
 .tailbtns{margin-left:auto;display:flex;flex-direction:column;gap:8px;align-items:flex-end;order:2;flex:none}
-.tailbtns .act{margin-left:0;padding:8px 12px;min-width:92px}
+.tailbtns .act{margin-left:0;padding:8px 12px;min-width:92px;white-space:nowrap}
 .chkbtn.good{background:#1f9d55;border-color:#1f9d55;color:#fff;font-weight:700}
 .chkbtn.bad{background:#c62a3a;border-color:#c62a3a;color:#fff;font-weight:700}
 .tailbox .mixkey{order:1}
@@ -217,16 +217,10 @@ var HEX={orange:"var(--orange)",black:"var(--black)",purple:"var(--purple)",wall
 var marks=[],st={},stampN=0,cur=0,grid=[],locked=[],pick="red",solved=false;
 var $=function(id){return document.getElementById(id)};
 
-// The number of hints scales with the level: one for every empty square in its solution.
-function hintsFor(i){
-  var str=SOLS[LEVELS[i].title];if(!str)return 5;
-  var n=(str.match(/\./g)||[]).length;
-  return n;
-}
-var checkLabel="",checkTimer=null,checksLeft=5;
-var hintsLeft=0,hintMsg="",hintKeep=false,hintBusy=false;
+var checkLabel="",checkTimer=null,checksLeft=5,hintLabel="",hintTimer=null;
+var hintMsg="",hintKeep=false,hintBusy=false;
 function load(i,fresh){
-  checkLabel="";checksLeft=5;clearTimeout(checkTimer);hintsLeft=hintsFor(i);hintMsg="";hintKeep=false;
+  checkLabel="";checksLeft=5;clearTimeout(checkTimer);hintLabel="";clearTimeout(hintTimer);hintMsg="";hintKeep=false;
   cur=i;var L=LEVELS[i];solved=false;if(typeof disarmClear==="function")disarmClear();
   grid=[];locked=[];st={};marks=[];lk={};
   for(var r=0;r<L.size;r++){marks.push(new Array(L.size).fill(false));grid.push(new Array(L.size).fill(null));locked.push(new Array(L.size).fill(false));}
@@ -359,7 +353,7 @@ function drawTray(){
   x.onclick=function(){pick="x";drawTray()};r1.appendChild(x);
   var cb=document.createElement("button");cb.className="act clr";cb.id="clear";cb.textContent=clearTimer?"Confirm?":"Clear";if(clearTimer)cb.classList.add("arm");cb.onclick=clearClick;r1.appendChild(cb);
   var hb=document.createElement("button");hb.className="act hintbtn";hb.id="hintbtn";
-  hb.textContent="Hint ("+hintsLeft+")";hb.disabled=hintsLeft<=0||solved;hb.onclick=useHint;
+  hb.textContent=hintLabel||"Hint";hb.onclick=useHint;
   t.appendChild(r1);if(r2.children.length)t.appendChild(r2);
   var tail=document.createElement("div");tail.className="tailbox";
   var kb=document.createElement("button");kb.className="act chkbtn"+(checkLabel==="Good"?" good":checkLabel==="Bad"?" bad":"");kb.id="chkbtn";
@@ -379,7 +373,7 @@ function drawTray(){
     tail.appendChild(key);
   }
 }
-// Hints: a few per level (see hintsFor); each marks a square that must stay empty with an X. They use the level's single solution.
+// Hint: each tap marks a square that must stay empty with an X. They use the level's single solution.
 function solutionFor(i,cb){
   // levels carry their one solution (see SOLS); a level without one (like an editor test) gets no hints
   var str=SOLS[LEVELS[i].title];if(!str)return cb(null);
@@ -404,7 +398,7 @@ function useCheck(){
 }
 function useHint(){
   // A hint marks one square that must stay empty with an X (replacing a mistaken block there, if any).
-  if(solved||hintsLeft<=0)return;
+  if(solved)return;
   var at=cur;
   solutionFor(at,function(sol){
     if(at!==cur||solved)return;
@@ -413,19 +407,21 @@ function useHint(){
       if(sol[r][c]||locked[r][c]||marks[r][c])continue;
       if(grid[r][c]&&grid[r][c]!=="wall")withBlock.push([r,c]);else plain.push([r,c]);
     }
-    var pool=withBlock.length?withBlock:plain,msg="",hit=null,removed=false;
-    if(!sol)msg="Sorry, no hint is available for this level.";
-    else if(!pool.length)msg="Every empty square is already marked.";
+    var pool=withBlock.length?withBlock:plain,hit=null,removed=false;
+    if(!sol||!pool.length){
+      hintLabel=sol?"All cells are marked":"No hint available";
+      clearTimeout(hintTimer);drawTray();
+      hintTimer=setTimeout(function(){hintLabel="";if(cur===at)drawTray()},2000);
+      return;
+    }
     else{
       var p=pool[Math.floor(Math.random()*pool.length)],r2=p[0],c2=p[1];
       removed=!!grid[r2][c2];
       if(removed){grid[r2][c2]=null;PRIMS.forEach(function(col){delete st[col+r2+","+c2];unlinkCell(col,[r2,c2])})}
-      marks[r2][c2]=true;hintsLeft--;hit=p;
-      msg=(removed?"A block didn’t belong in row ":"Row ")+(r2+1)+", column "+(c2+1)+(removed?". It was replaced with an X.":" must stay empty. Marked with an X.");
+      marks[r2][c2]=true;hit=p;
       placeSound(null);
     }
     if(removed)check();
-    if(!hit){hintMsg=msg;hintKeep=true}   // the description only changes when no hint could be given
     drawBoard();drawTray();
     if(hit){var el=$("board").querySelectorAll(".cell")[hit[0]*S+hit[1]];if(el)el.classList.add("hintpulse")}
   });
