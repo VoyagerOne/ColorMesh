@@ -229,7 +229,7 @@ function load(i,fresh){
   pick=L.colors[0];
   $("hint").textContent=L.hint;$("hint").hidden=!L.hint;$("msg").textContent="";$("win").textContent="";
   $("lvl").textContent=(i+1)+(L.title?" - "+L.title:"");
-  $("menu").hidden=true;$("game").hidden=false;
+  $("title").hidden=true;$("menu").hidden=true;$("game").hidden=false;
   // Revisiting a solved level shows the player's saved solution (it is only used if it still solves the level).
   var sv=(!fresh&&doneSet[i])?sols[i]:null;
   if(sv&&sv.length===L.size&&sv.every(function(row){return row&&row.length===L.size})){
@@ -325,7 +325,7 @@ function setDev(v){dev=v;try{localStorage.setItem("colormesh-dev",v?"1":"0")}cat
 $("reset").onclick=function(){doneSet={};saveDone();sols={};saveSols();showMenu()};
 $("title").addEventListener("click",function(e){if(ALLOW_DEV&&e.detail===3)setDev(!dev)});
 function showMenu(){
-  $("game").hidden=true;$("editor").hidden=true;$("menu").hidden=false;
+  $("title").hidden=false;$("game").hidden=true;$("editor").hidden=true;$("menu").hidden=false;
   $("devnote").hidden=!dev;
   var w=$("levels");w.innerHTML="";
   LEVELS.forEach(function(L,i){
@@ -1190,7 +1190,7 @@ function edCheck(){
   })();
 }
 function openEditor(){
-  $("menu").hidden=true;$("game").hidden=true;$("editor").hidden=false;
+  $("title").hidden=false;$("menu").hidden=true;$("game").hidden=true;$("editor").hidden=false;
   $("edsize").value=ed.size;$("edtitle").value=ed.title;
   var sel=$("edload");sel.innerHTML="";
   LEVELS.forEach(function(L,i){var o=document.createElement("option");o.value=i;o.textContent=(i+1)+(L.title?" - "+L.title:"");sel.appendChild(o)});
