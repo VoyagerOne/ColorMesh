@@ -41,6 +41,7 @@ h1 span{background:linear-gradient(90deg,var(--red),var(--purple),var(--blue));-
 .act.back{margin-left:0}
 .lvl{font-weight:800;font-size:1.15rem}
 .lv:focus-visible,.sw:focus-visible,.cell:focus-visible,.act:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.hint.redhint{color:#c62a3a}
 .hint{background:var(--panel);border:1px solid var(--line);padding:10px 12px;font-size:.9rem;line-height:1.45;margin-bottom:14px;border-radius:4px}
 .board{display:grid;gap:0;width:100%;user-select:none;touch-action:none;position:relative}
 .cell.t{border-top:1px solid var(--grid)}
@@ -202,14 +203,18 @@ var LEVELS=[
   rows:{red:[2,1,2,3,3,2]}},
  {name:"Level 18",title:"Radiator",size:7,colors:["red","yellow","orange"],given:{orange:[[0,6],[1,3],[5,4],[6,1]]},walls:[[0,4],[6,3]],hint:"",
   rows:{red:[4,2,3,3,3,3,null],yellow:[1,4,4,4,4,3,5],orange:[1,1,null,null,null,1,1]}},
- {name:"Level 19",title:"It's Complicated...",size:7,colors:["red","blue","yellow","purple","orange","green"],given:{red:[[0,4],[6,5]],yellow:[[0,1],[6,6]]},hint:"",
+ {name:"Level 19",title:"Ladder",size:5,colors:["blue","yellow","green"],given:{blue:[[0,1]]},walls:[[0,0],[0,3],[1,0],[1,3],[2,0],[2,3],[3,0],[3,3],[4,0],[4,3]],hint:"Linking the blocks with the correct colors is part of the puzzle! Think carefully!",
+  rows:{blue:[1,null,null,null,1],yellow:[1,null,null,null,1],green:[null,2,2,2,null]}},
+ {name:"Level 20",title:"It's Complicated...",size:7,colors:["red","blue","yellow","purple","orange","green"],given:{red:[[0,4],[6,5]],yellow:[[0,1],[6,6]]},hint:"",
   rows:{red:[1,1,1,null,1,null,1],blue:[null,3,1,null,1,3,null],yellow:[1,null,1,2,1,null,1],purple:[null,1,null,null,null,1,null],orange:[null,null,null,1,null,null,null],green:[null,1,null,3,null,1,null]}},
- {name:"Level 20",title:"Hub",size:7,colors:["red","blue","yellow","purple","orange","green","black"],given:{yellow:[[0,3]],black:[[3,4]]},walls:[[6,2]],hint:"",
+ {name:"Level 21",title:"Hub",size:7,colors:["red","blue","yellow","purple","orange","green","black"],given:{yellow:[[0,3]],black:[[3,4]]},walls:[[6,2]],hint:"",
   rows:{red:[null,null,null,2,3,null,2],blue:[null,3,null,3,null,null,1],yellow:[1,null,null,null,null,2,null],purple:[null,null,null,null,1,null,null],orange:[null,null,null,null,1,2,null],green:[null,2,1,null,null,1,null],black:[null,null,null,1,null,null,null]}},
- {name:"Level 21",title:"Weave",size:7,colors:["red","blue","yellow","purple","orange","green"],given:{red:[[6,1]]},hint:"",
-  rows:{red:[1,1,1,null,null,1,1],blue:[1,null,null,1,null,null,4],yellow:[1,null,null,null,1,1,null],purple:[null,null,null,1,Q,1,1],orange:[null,1,1,Q,null,null,null],green:[null,1,1,null,null,null,null]}},
+ {name:"Level 22",title:"Purple Heart",size:5,colors:["red","blue","purple"],given:{purple:[[2,1],[2,2],[3,1],[3,2]]},walls:[[1,0],[1,3],[4,0],[4,3]],hint:"",
+  rows:{red:[null,null,1,1,2],blue:[null,2,2,2,null],purple:[null,null,2,2,null]}},
+ {name:"Level 23",title:"Brain Twister",size:5,colors:["red","blue","yellow","purple","orange","green"],given:{red:[[0,0]],yellow:[[0,1]]},hint:"",
+  rows:{red:[1,1,null,null,1],blue:[1,null,null,null,1],yellow:[1,null,null,null,1],purple:[null,null,null,2,null],orange:[null,1,2,1,null],green:[null,1,1,null,null]}},
 ];
-var SOLS={"The Red Thin Line":"...../...../rrrrr/...../.....","Bracket":"...../....r/#...r/rrrrr/.....","Door":"rrrrr/r...r/....r/r...r/rrrrr","Dual Paths":"#...b/bbbbb/rr#rr/.rrr./.....","Intersection":"..b../..b../rrprr/..b../..b..","Merging":"rrpbb/..p../..p../bbp#./.#rrr","Links":"..rrr/..r../bbpb./b.rpr/bb#b.","Follow The Yellow Brick Road":"yy...../.y.yyy./yy.y#y./y#yy#y./y.y#yy./y.y.y.#/yyy#yyy","Green Thumb":".ggg./.g.g./.g.g./bg.gb/.y.y.","Meet Me In The Middle":"r.y.b/r.y.b/rrkbb/yykrr/y.b.r","Skewer":".b.y./rpror/.b.y./.bgy./..g..","Plug":"....../bbbbb./b#pppr/..p.../b#pppr/bbbbb.","Common Ground":"..brr/bbb.r/b...r/b...r/bbprr","Intertwine":"...rrrr/#yyoyyy/.ybpbbb/.ybrrrr/.ygyyyy/#.bbbbb/.......","Portal":"rrrpbbb/r..p..b/bbbprrr/b.....r/bbbprrr/r..p..b/rrrpbbb","Country Road":"bbb.#bbb/..b.#b.b/bbb.#b.b/bb#bbb#b/#b.b#.bb/bbbb#.b#/b#bb#bb#/bbbb#bbb","Squiggly Worm":"rr..../.r..../.rr.../rrr.../rrr.../rr#...","Radiator":"yrrr#ro/yryoyry/yryryry/yryryry/yryryry/yryrory/yoy#yyy","It's Complicated...":".y..r../bgbbpr./.y..br./.ygggoy/..b..ry/..bbbpg/.....ry","Hub":"...y.../bbbgg../....g../.bbbkrr/rprro../ygyoo../.b#rr..","Weave":"ryb..../rog..../rog..../oopb.../y.pp.../y.pr.../.rpbbbb"};
+var SOLS={"Ladder":"#by#./#gg#./#gg#./#gg#./#yb#.","Purple Heart":"...../#bb#./rppbb/rppbb/#rr#.","Brain Twister":"ryb../rog../oog../opp../ybr..","The Red Thin Line":"...../...../rrrrr/...../.....","Bracket":"...../....r/#...r/rrrrr/.....","Door":"rrrrr/r...r/....r/r...r/rrrrr","Dual Paths":"#...b/bbbbb/rr#rr/.rrr./.....","Intersection":"..b../..b../rrprr/..b../..b..","Merging":"rrpbb/..p../..p../bbp#./.#rrr","Links":"..rrr/..r../bbpb./b.rpr/bb#b.","Follow The Yellow Brick Road":"yy...../.y.yyy./yy.y#y./y#yy#y./y.y#yy./y.y.y.#/yyy#yyy","Green Thumb":".ggg./.g.g./.g.g./bg.gb/.y.y.","Meet Me In The Middle":"r.y.b/r.y.b/rrkbb/yykrr/y.b.r","Skewer":".b.y./rpror/.b.y./.bgy./..g..","Plug":"....../bbbbb./b#pppr/..p.../b#pppr/bbbbb.","Common Ground":"..brr/bbb.r/b...r/b...r/bbprr","Intertwine":"...rrrr/#yyoyyy/.ybpbbb/.ybrrrr/.ygyyyy/#.bbbbb/.......","Portal":"rrrpbbb/r..p..b/bbbprrr/b.....r/bbbprrr/r..p..b/rrrpbbb","Country Road":"bbb.#bbb/..b.#b.b/bbb.#b.b/bb#bbb#b/#b.b#.bb/bbbb#.b#/b#bb#bb#/bbbb#bbb","Squiggly Worm":"rr..../.r..../.rr.../rrr.../rrr.../rr#...","Radiator":"yrrr#ro/yryoyry/yryryry/yryryry/yryryry/yryrory/yoy#yyy","It's Complicated...":".y..r../bgbbpr./.y..br./.ygggoy/..b..ry/..bbbpg/.....ry","Hub":"...y.../bbbgg../....g../.bbbkrr/rprro../ygyoo../.b#rr.."};
 // (SOLS holds each level's single solution, one string per level, for the Hint button. Rebuild it whenever a level changes.)
 // Primary colors draw paths. Mixed colors mark blocks where paths cross, and count toward every path they contain.
 var MIX={purple:["red","blue"],green:["blue","yellow"],orange:["red","yellow"],black:["red","blue","yellow"]};
@@ -227,7 +232,7 @@ function load(i,fresh){
   (L.walls||[]).forEach(function(w){locked[w[0]][w[1]]=true;grid[w[0]][w[1]]="wall";});
   L.colors.forEach(function(c){(L.given[c]||[]).forEach(function(g){grid[g[0]][g[1]]=c;locked[g[0]][g[1]]=true;});});
   pick=L.colors[0];
-  $("hint").textContent=L.hint;$("hint").hidden=!L.hint;$("msg").textContent="";$("win").textContent="";
+  $("hint").textContent=L.hint;$("hint").hidden=!L.hint;$("hint").classList.toggle("redhint",!!L.hint);$("msg").textContent="";$("win").textContent="";
   $("lvl").textContent=(i+1)+(L.title?" - "+L.title:"");
   $("title").hidden=true;$("menu").hidden=true;$("game").hidden=false;
   // Revisiting a solved level shows the player's saved solution (it is only used if it still solves the level).
@@ -312,6 +317,14 @@ try{if(!localStorage.getItem("colormesh-swap1419")){
 try{if(!localStorage.getItem("colormesh-rm6")){
   var up=function(o){var n={};Object.keys(o).forEach(function(k){var i=+k;if(i===5)return;n[i>5?i-1:i]=o[k]});return n};
   doneSet=up(doneSet);sols=up(sols);localStorage.setItem("colormesh-done-v2",JSON.stringify(doneSet));localStorage.setItem("colormesh-sols-v1",JSON.stringify(sols));localStorage.setItem("colormesh-rm6","1")}}catch(e){}
+// Levels 21 and 22 swapped places: swap their saved progress too (once).
+try{if(!localStorage.getItem("colormesh-swap2122")){
+  [doneSet,sols].forEach(function(o){var x=o[20],y=o[21];delete o[20];delete o[21];if(y!==undefined)o[20]=y;if(x!==undefined)o[21]=x});
+  localStorage.setItem("colormesh-done-v2",JSON.stringify(doneSet));localStorage.setItem("colormesh-sols-v1",JSON.stringify(sols));localStorage.setItem("colormesh-swap2122","1")}}catch(e){}
+// Ladder moved to Level 19: move its saved progress and shift the levels it passed (once).
+try{if(!localStorage.getItem("colormesh-ladder19")){
+  var mv=function(o){var n={};Object.keys(o).forEach(function(k){var i=+k;n[i===22?18:(i>=18&&i<=21?i+1:i)]=o[k]});return n};
+  doneSet=mv(doneSet);sols=mv(sols);localStorage.setItem("colormesh-done-v2",JSON.stringify(doneSet));localStorage.setItem("colormesh-sols-v1",JSON.stringify(sols));localStorage.setItem("colormesh-ladder19","1")}}catch(e){}
 function saveSols(){try{localStorage.setItem("colormesh-sols-v1",JSON.stringify(sols))}catch(e){}}
 function saveDone(){try{localStorage.setItem("colormesh-done-v2",JSON.stringify(doneSet))}catch(e){}}
 // Developer shortcut: triple-click the title (or add #dev to the address) to unlock every level. Repeat to turn it off.
@@ -356,7 +369,7 @@ function drawTray(){
   hb.textContent=hintLabel||"Hint";hb.onclick=useHint;
   t.appendChild(r1);if(r2.children.length)t.appendChild(r2);
   var tail=document.createElement("div");tail.className="tailbox";
-  var kb=document.createElement("button");kb.className="act chkbtn"+(checkLabel==="Good"?" good":checkLabel==="Bad"?" bad":"");kb.id="chkbtn";
+  var kb=document.createElement("button");kb.className="act chkbtn"+(checkLabel==="Good"?" good":checkLabel.indexOf("Bad")===0?" bad":"");kb.id="chkbtn";
   kb.textContent=checkLabel||"Check ("+checksLeft+")";kb.disabled=!checkLabel&&(checksLeft<=0||solved);kb.onclick=useCheck;
   var bx=document.createElement("div");bx.className="tailbtns";bx.appendChild(hb);bx.appendChild(kb);tail.appendChild(bx);t.appendChild(tail);
   // a small key for the mixed colors this level uses (black is left out)
@@ -381,6 +394,48 @@ function solutionFor(i,cb){
   cb(str.split("/").map(function(row){return row.split("").map(function(ch){return ch==="#"?"wall":N[ch]||null})}));
 }
 // Check (5 per level): are the blocks placed so far all where the solution has them? Shows "Good" or "Bad" for a moment.
+// Could the connections drawn so far still be part of a valid path for every primary color?
+// A valid path runs through all of that color's blocks in the solution, one unbroken line from one edge of the grid to another.
+// Unfinished connections are fine; only ones that can never work are wrong.
+function linksPossible(sol){
+  var S=sol.length,D=[[1,0],[-1,0],[0,1],[0,-1]];
+  return PRIMS.every(function(col){
+    if(LEVELS[cur].colors.indexOf(col)<0)return true;
+    var cells=[],idx={};
+    for(var r=0;r<S;r++)for(var c=0;c<S;c++){var v=sol[r][c];if(v&&v!=="wall"&&mem(v).indexOf(col)>=0){idx[r+","+c]=cells.length;cells.push([r,c])}}
+    var links={};  // cell index -> linked cell indexes
+    var good=true;
+    Object.keys(lk).forEach(function(key){
+      var p=key.split("|");if(p[0]!==col)return;
+      var a=idx[p[1]],b=idx[p[2]];
+      if(a===undefined||b===undefined){good=false;return}
+      (links[a]=links[a]||[]).push(b);(links[b]=links[b]||[]).push(a);
+    });
+    if(!good)return false;
+    var n=cells.length;if(n<2)return true;
+    for(var k in links)if(links[k].length>2)return false;
+    var onEdge=function(i){var q=cells[i];return q[0]===0||q[1]===0||q[0]===S-1||q[1]===S-1};
+    var nbrs=cells.map(function(q){var o=[];D.forEach(function(d){var j=idx[(q[0]+d[0])+","+(q[1]+d[1])];if(j!==undefined)o.push(j)});return o});
+    var seen=[],steps=0;
+    function go(u,count){
+      if(++steps>400000)return true;               // give up searching: don't accuse the player
+      if(count===n){
+        if(!onEdge(u))return false;
+        return (links[u]||[]).every(function(w){return seen[w]});
+      }
+      var want=(links[u]||[]).filter(function(w){return !seen[w]});
+      if(want.length>1)return false;
+      var opts=want.length?want:nbrs[u].filter(function(w){return !seen[w]});
+      for(var i=0;i<opts.length;i++){var w=opts[i];if(seen[w])continue;seen[w]=1;if(go(w,count+1))return true;seen[w]=0}
+      return false;
+    }
+    for(var s0=0;s0<n;s0++){
+      if(!onEdge(s0))continue;
+      seen=[];seen[s0]=1;if(go(s0,1))return true;
+    }
+    return false;
+  });
+}
 function useCheck(){
   if(checksLeft<=0||solved||checkLabel)return;
   var at=cur;
@@ -390,7 +445,7 @@ function useCheck(){
     if(!sol)checkLabel="N/A";
     else{
       for(var r=0;r<grid.length&&ok;r++)for(var c=0;c<grid.length;c++){var v=grid[r][c];if(v&&v!=="wall"&&v!==sol[r][c]){ok=false;break}}
-      checkLabel=ok?"Good":"Bad";checksLeft--;
+      checkLabel=!ok?"Bad Blocks":linksPossible(sol)?"Good":"Bad Links";checksLeft--;
     }
     clearTimeout(checkTimer);drawTray();
     checkTimer=setTimeout(function(){checkLabel="";if(cur===at)drawTray()},1500);
@@ -686,7 +741,7 @@ function updateWhy(){
     if(drag)return;
     if(hintMsg){if(hintKeep){hintKeep=false;var hh=$("hint");hh.textContent=hintMsg;hh.hidden=false;return}hintMsg=""}
     var L=LEVELS[cur],h=$("hint"),w=$("game").hidden?"":whyNot();
-    if(w){h.textContent=w;h.hidden=false}else{h.textContent=L.hint;h.hidden=!L.hint}
+    if(w){h.textContent=w;h.hidden=false;h.classList.remove("redhint")}else{h.textContent=L.hint;h.hidden=!L.hint;h.classList.toggle("redhint",!!L.hint)}
   }catch(e){}
 }
 
