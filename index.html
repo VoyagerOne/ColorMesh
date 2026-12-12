@@ -42,6 +42,8 @@ h1 span{background:linear-gradient(90deg,var(--red),var(--purple),var(--blue));-
 .lvl{font-weight:800;font-size:1.15rem}
 .lv:focus-visible,.sw:focus-visible,.cell:focus-visible,.act:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 .hint.redhint{color:#c62a3a}
+.cell.lkflash{animation:lkf .45s ease-out}
+@keyframes lkf{0%{box-shadow:inset 0 0 0 3px #f5a623}100%{box-shadow:inset 0 0 0 3px rgba(245,166,35,0)}}
 .hint{background:var(--panel);border:1px solid var(--line);padding:10px 12px;font-size:.9rem;line-height:1.45;margin-bottom:14px;border-radius:4px}
 .board{display:grid;gap:0;width:100%;user-select:none;touch-action:none;position:relative}
 .cell.t{border-top:1px solid var(--grid)}
@@ -119,7 +121,7 @@ h1 span{background:linear-gradient(90deg,var(--red),var(--purple),var(--blue));-
 <div class="rules" id="rules" hidden>
 <ul>
 <li>Tap to place a single block of the selected color. Tap it again to erase it.</li>
-<li>To make a path, slide your finger (or hold the mouse) from one block to the next. A single tapped block only joins on its own when there is just one block it could connect to. Otherwise, slide to join them. Slide over a connection again to take that color's connection away.</li>
+<li>To make a path, slide your finger (or hold the mouse) from one block to the next. A single tapped block only joins on its own when there is just one block it could connect to. Otherwise, slide to join them. Tap the line between two touching blocks of the selected color to connect them, and tap it again to take the connection away.</li>
 <li>The numbers to the right of a row tell you how many blocks of that color the row uses. A <b>?</b> means one or more.</li>
 <li>Each primary color (Red, Blue, Yellow) makes one path. A path is one unbroken line that starts and ends at the edge of the grid.</li>
 <li>A path cannot branch off.</li>
@@ -812,6 +814,31 @@ function autoLink(r,c){
 function place(r,c){var had=grid[r][c];applyCell(r,c,"toggle");if(grid[r][c]&&grid[r][c]!==had)autoLink(r,c)}
 // A tap places (or erases) one block. Slide from one block to the next to join them into a path.
 var drag=null;
+// Tapping near the line between two touching blocks of the selected color links them (or unlinks them if they are already linked).
+function lineTarget(rc,x,y){
+  if(pick==="x"||!pick)return null;
+  var s=grid.length,kids=$("board").children,el=kids[rc[0]*(s+1)+rc[1]];if(!el)return null;
+  var rect=el.getBoundingClientRect(),fx=(x-rect.left)/rect.width,fy=(y-rect.top)/rect.height,T=0.3;
+  var cand=[];
+  if(fx<T)cand.push([fx,0,-1]);if(fx>1-T)cand.push([1-fx,0,1]);
+  if(fy<T)cand.push([fy,-1,0]);if(fy>1-T)cand.push([1-fy,1,0]);
+  if(!cand.length)return null;
+  cand.sort(function(a,b){return a[0]-b[0]});
+  var nb=[rc[0]+cand[0][1],rc[1]+cand[0][2]];
+  if(nb[0]<0||nb[1]<0||nb[0]>=s||nb[1]>=s)return null;
+  var a=grid[rc[0]][rc[1]],b=grid[nb[0]][nb[1]];
+  if(!a||!b||a==="wall"||b==="wall")return null;
+  var both=mem(pick).filter(function(col){return PRIMS.indexOf(col)>=0&&mem(a).indexOf(col)>=0&&mem(b).indexOf(col)>=0});
+  return both.length?{A:rc,B:nb,both:both}:null;
+}
+function toggleLine(t){
+  var have=t.both.filter(function(col){return lkHas(col,t.A,t.B)});
+  if(have.length===t.both.length)have.forEach(function(col){delete lk[lkKey(col,t.A,t.B)]});
+  else t.both.forEach(function(col){if(!lkHas(col,t.A,t.B))linkBreaking(col,t.A,t.B,{})});
+  drawBoard();check();
+  var s=grid.length,kids=$("board").children;
+  [t.A,t.B].forEach(function(p){var el=kids[p[0]*(s+1)+p[1]];if(el){el.classList.remove("lkflash");void el.offsetWidth;el.classList.add("lkflash")}});
+}
 function cellFromPoint(x,y){
   // Rows can differ slightly in height, so locate the row and column from the real cell positions.
   var b=$("board"),s=grid.length,kids=b.children,r=-1,c=-1;
@@ -834,7 +861,7 @@ function cellFromPoint(x,y){
       applyCell(rc[0],rc[1],"toggle");return;
     }
     var blk=!!had&&had!=="wall",own=blk&&(had===pick||(PRIMS.indexOf(pick)>=0&&holds(had,pick)));
-    drag={id:e.pointerId,x:e.clientX,y:e.clientY,last:rc[0]+","+rc[1],cell:rc,from:rc,own:own,hold:blk,had:had,moved:false,made:{}};
+    drag={id:e.pointerId,x:e.clientX,y:e.clientY,last:rc[0]+","+rc[1],cell:rc,from:rc,own:own,hold:blk,had:had,moved:false,made:{},edge:blk?lineTarget(rc,e.clientX,e.clientY):null};
     // a tap on an empty block places it at once; on an existing block it waits to see whether you slide (a slide draws in that block's own color)
     if(!blk)applyCell(rc[0],rc[1],"toggle");
   });
@@ -884,8 +911,7 @@ function cellFromPoint(x,y){
           var both=mem(pick).filter(function(col){return PRIMS.indexOf(col)>=0&&holds(grid[A[0]][A[1]],col)&&holds(grid[rc[0]][rc[1]],col)});
           var have=both.filter(function(col){return lkHas(col,A,rc)});
           if(both.length&&have.length===both.length){
-            // sliding again over a connection you drew earlier takes that color's connection away (ones made in this same slide stay)
-            have.forEach(function(col){var key=lkKey(col,A,rc);if(!drag.made[key]){delete lk[key];changed=true}});
+            // already connected: a slide never takes a connection away (tap the line between the blocks to do that)
           }else{
             both.forEach(function(col){if(linkBreaking(col,A,rc,drag.made)){drag.made[lkKey(col,A,rc)]=1;changed=true}});
           }
@@ -897,7 +923,8 @@ function cellFromPoint(x,y){
   });
   var end=function(e){if(drag&&e.pointerId===drag.id){try{b.releasePointerCapture(e.pointerId)}catch(x){}
     // lifting after a plain tap on a block of your color erases it
-    if(e.type==="pointerup"&&!drag.xt&&!drag.moved&&!solved){if(drag.hold){applyCell(drag.from[0],drag.from[1],"toggle");if(!drag.own)autoLink(drag.from[0],drag.from[1])}else autoLink(drag.from[0],drag.from[1])}
+    if(e.type==="pointerup"&&!drag.xt&&!drag.moved&&!solved&&drag.edge){toggleLine(drag.edge)}
+    else if(e.type==="pointerup"&&!drag.xt&&!drag.moved&&!solved){if(drag.hold){applyCell(drag.from[0],drag.from[1],"toggle");if(!drag.own)autoLink(drag.from[0],drag.from[1])}else autoLink(drag.from[0],drag.from[1])}
     drag=null;updateWhy()}};
   b.addEventListener("pointerup",end);b.addEventListener("pointercancel",end);
 })();
