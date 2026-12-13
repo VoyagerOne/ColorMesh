@@ -43,6 +43,9 @@ h1 span{background:linear-gradient(90deg,var(--red),var(--purple),var(--blue));-
 .lv:focus-visible,.sw:focus-visible,.cell:focus-visible,.act:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 .hint.redhint{color:#c62a3a}
 .cell.lkflash{animation:lkf .45s ease-out}
+.cell.wr::before,.cell.wd::after{content:"";position:absolute;background:var(--ink);z-index:6;pointer-events:none}
+.cell.wr::before{right:-2.5px;top:-1px;bottom:-1px;width:5px}
+.cell.wd::after{bottom:-2.5px;left:-1px;right:-1px;height:5px}
 @keyframes lkf{0%{box-shadow:inset 0 0 0 3px #f5a623}100%{box-shadow:inset 0 0 0 3px rgba(245,166,35,0)}}
 .hint{background:var(--panel);border:1px solid var(--line);padding:10px 12px;font-size:.9rem;line-height:1.45;margin-bottom:14px;border-radius:4px}
 .board{display:grid;gap:0;width:100%;user-select:none;touch-action:none;position:relative}
@@ -123,6 +126,7 @@ h1 span{background:linear-gradient(90deg,var(--red),var(--purple),var(--blue));-
 <li>Tap to place a single block of the selected color. Tap it again to erase it.</li>
 <li>To make a path, slide your finger (or hold the mouse) from one block to the next. A single tapped block only joins on its own when there is just one block it could connect to. Otherwise, slide to join them. Tap the line between two touching blocks of the selected color to connect them, and tap it again to take the connection away.</li>
 <li>The numbers to the right of a row tell you how many blocks of that color the row uses. A <b>?</b> means one or more.</li>
+<li>A bold line on the grid is a wall between two squares. A path cannot cross it, so the blocks on either side can never be connected.</li>
 <li>Each primary color (Red, Blue, Yellow) makes one path. A path is one unbroken line that starts and ends at the edge of the grid.</li>
 <li>A path cannot branch off.</li>
 <li>Blocks that are already placed are locked.</li>
@@ -211,14 +215,16 @@ var LEVELS=[
   rows:{red:[1,1,1,null,1,null,1],blue:[null,3,1,null,1,3,null],yellow:[1,null,1,2,1,null,1],purple:[null,1,null,null,null,1,null],orange:[null,null,null,1,null,null,null],green:[null,1,null,3,null,1,null]}},
  {name:"Level 21",title:"Hub",size:7,colors:["red","blue","yellow","purple","orange","green","black"],given:{yellow:[[0,3]],black:[[3,4]]},walls:[[6,2]],hint:"",
   rows:{red:[null,null,null,2,3,null,2],blue:[null,3,null,3,null,null,1],yellow:[1,null,null,null,null,2,null],purple:[null,null,null,null,1,null,null],orange:[null,null,null,null,1,2,null],green:[null,2,1,null,null,1,null],black:[null,null,null,1,null,null,null]}},
- {name:"Level 22",title:"Purple Heart",size:5,colors:["red","blue","purple"],given:{purple:[[2,1],[2,2],[3,1],[3,2]]},walls:[[1,0],[1,3],[4,0],[4,3]],hint:"",
+ {name:"Level 22",title:"Purple Heart",size:5,colors:["red","blue","purple"],given:{purple:[[2,1],[2,2],[3,1],[3,2]]},walls:[[1,0],[1,3],[4,0],[4,3]],lines:[[4,1,"r"]],hint:"",
   rows:{red:[null,null,1,1,2],blue:[null,2,2,2,null],purple:[null,null,2,2,null]}},
  {name:"Level 23",title:"Brain Twister",size:5,colors:["red","blue","yellow","purple","orange","green"],given:{red:[[0,0]],yellow:[[0,1]]},hint:"",
   rows:{red:[1,1,null,null,1],blue:[1,null,null,null,1],yellow:[1,null,null,null,1],purple:[null,null,null,2,null],orange:[null,1,2,1,null],green:[null,1,1,null,null]}},
  {name:"Level 24",title:"Hissssssssss",size:9,colors:["blue","yellow","green"],given:{blue:[[0,2]],yellow:[[0,5]]},hint:"",
   rows:{blue:[2,null,3,1,5,null,4,1,9],yellow:[2,3,null,5,1,4,null,8,null],green:[null,1,1,null,null,1,1,null,null]}},
+ {name:"Level 25",title:"Maze",size:9,colors:["blue"],given:{},lines:[[6,1,"r"],[5,1,"d"],[5,0,"r"],[6,0,"d"],[7,0,"d"],[7,2,"d"],[7,2,"r"],[5,2,"r"],[4,2,"d"],[4,1,"r"],[3,2,"d"],[3,3,"d"],[4,0,"r"],[3,0,"r"],[2,1,"r"],[2,0,"r"],[1,2,"d"],[1,0,"r"],[0,1,"d"],[0,2,"d"],[2,2,"r"],[2,3,"d"],[2,3,"r"],[1,3,"r"],[0,3,"r"],[4,3,"r"],[6,3,"d"],[5,3,"d"],[5,4,"d"],[6,4,"r"],[7,3,"r"],[7,4,"d"],[4,4,"d"],[1,4,"r"],[0,5,"d"],[0,6,"d"],[1,6,"r"],[1,7,"r"],[2,7,"r"],[2,7,"d"],[2,6,"d"],[2,5,"r"],[1,5,"r"],[3,8,"d"],[4,7,"d"],[5,7,"r"],[6,7,"r"],[6,7,"d"],[6,1,"d"],[7,1,"d"],[3,7,"d"],[4,6,"d"],[4,5,"r"],[3,5,"r"],[2,4,"r"],[3,4,"r"],[6,5,"d"],[5,6,"d"],[6,6,"d"],[7,5,"r"],[8,5,"r"],[7,8,"d"],[7,7,"d"]],hint:"",
+  rows:{blue:[5,2,2,7,4,3,2,6,3]}},
 ];
-var SOLS={"Hissssssssss":"..bbyy.../.yygy..../bgbb...../byyyyy.../bbbbby.../.yyygy.../bgbbb..../byyyyyyyy/bbbbbbbbb","Ladder":"#by#./#gg#./#gg#./#gg#./#yb#.","Purple Heart":"...../#bb#./rppbb/rppbb/#rr#.","Brain Twister":"ryb../rog../oog../opp../ybr..","The Red Thin Line":"...../...../rrrrr/...../.....","Bracket":"...../....r/#...r/rrrrr/.....","Door":"rrrrr/r...r/....r/r...r/rrrrr","Dual Paths":"#...b/bbbbb/rr#rr/.rrr./.....","Intersection":"..b../..b../rrprr/..b../..b..","Merging":"rrpbb/..p../..p../bbp#./.#rrr","Links":"..rrr/..r../bbpb./b.rpr/bb#b.","Follow The Yellow Brick Road":"yy...../.y.yyy./yy.y#y./y#yy#y./y.y#yy./y.y.y.#/yyy#yyy","Green Thumb":".ggg./.g.g./.g.g./bg.gb/.y.y.","Meet Me In The Middle":"r.y.b/r.y.b/rrkbb/yykrr/y.b.r","Skewer":".b.y./rpror/.b.y./.bgy./..g..","Plug":"....../bbbbb./b#pppr/..p.../b#pppr/bbbbb.","Common Ground":"..brr/bbb.r/b...r/b...r/bbprr","Intertwine":"...rrrr/#yyoyyy/.ybpbbb/.ybrrrr/.ygyyyy/#.bbbbb/.......","Portal":"rrrpbbb/r..p..b/bbbprrr/b.....r/bbbprrr/r..p..b/rrrpbbb","Country Road":"bbb.#bbb/..b.#b.b/bbb.#b.b/bb#bbb#b/#b.b#.bb/bbbb#.b#/b#bb#bb#/bbbb#bbb","Squiggly Worm":"rr..../.r..../.rr.../rrr.../rrr.../rr#...","Radiator":"yrrr#ro/yryoyry/yryryry/yryryry/yryryry/yryrory/yoy#yyy","It's Complicated...":".y..r../bgbbpr./.y..br./.ygggoy/..b..ry/..bbbpg/.....ry","Hub":"...y.../bbbgg../....g../.bbbkrr/rprro../ygyoo../.b#rr.."};
+var SOLS={"The Red Thin Line":"...../...../rrrrr/...../.....","Bracket":"...../....r/#...r/rrrrr/.....","Door":"rrrrr/r...r/....r/r...r/rrrrr","Dual Paths":"#...b/bbbbb/rr#rr/.rrr./.....","Intersection":"..b../..b../rrprr/..b../..b..","Merging":"rrpbb/..p../..p../bbp#./.#rrr","Links":"..rrr/..r../bbpb./b.rpr/bb#b.","Follow The Yellow Brick Road":"yy...../.y.yyy./yy.y#y./y#yy#y./y.y#yy./y.y.y.#/yyy#yyy","Green Thumb":".ggg./.g.g./.g.g./bg.gb/.y.y.","Meet Me In The Middle":"r.y.b/r.y.b/rrkbb/yykrr/y.b.r","Skewer":".b.y./rpror/.b.y./.bgy./..g..","Plug":"....../bbbbb./b#pppr/..p.../b#pppr/bbbbb.","Common Ground":"..brr/bbb.r/b...r/b...r/bbprr","Intertwine":"...rrrr/#yyoyyy/.ybpbbb/.ybrrrr/.ygyyyy/#.bbbbb/.......","Portal":"rrrpbbb/r..p..b/bbbprrr/b.....r/bbbprrr/r..p..b/rrrpbbb","Country Road":"bbb.#bbb/..b.#b.b/bbb.#b.b/bb#bbb#b/#b.b#.bb/bbbb#.b#/b#bb#bb#/bbbb#bbb","Squiggly Worm":"rr..../.r..../.rr.../rrr.../rrr.../rr#...","Radiator":"yrrr#ro/yryoyry/yryryry/yryryry/yryryry/yryrory/yoy#yyy","Ladder":"#by#./#gg#./#gg#./#gg#./#yb#.","It's Complicated...":".y..r../bgbbpr./.y..br./.ygggoy/..b..ry/..bbbpg/.....ry","Hub":"...y.../bbbgg../....g../.bbbkrr/rprro../ygyoo../.b#rr..","Purple Heart":"...../#bb#./rppbb/rppbb/#rr#.","Brain Twister":"ryb../rog../oog../opp../ybr..","Hissssssssss":"..bbyy.../.yygy..../bgbb...../byyyyy.../bbbbby.../.yyygy.../bgbbb..../byyyyyyyy/bbbbbbbbb","Maze":"....bbbbb/....b...b/....b...b/.bbbb.bbb/.b....bbb/.bb.....b/..b.....b/bbb...bbb/......bbb"};
 // (SOLS holds each level's single solution, one string per level, for the Hint button. Rebuild it whenever a level changes.)
 // Primary colors draw paths. Mixed colors mark blocks where paths cross, and count toward every path they contain.
 var MIX={purple:["red","blue"],green:["blue","yellow"],orange:["red","yellow"],black:["red","blue","yellow"]};
@@ -231,7 +237,7 @@ var hintMsg="",hintKeep=false,hintBusy=false;
 function load(i,fresh){
   checkLabel="";checksLeft=5;clearTimeout(checkTimer);hintLabel="";clearTimeout(hintTimer);hintMsg="";hintKeep=false;
   cur=i;var L=LEVELS[i];solved=false;if(typeof disarmClear==="function")disarmClear();
-  grid=[];locked=[];st={};marks=[];lk={};
+  grid=[];locked=[];st={};marks=[];lk={};curLines=linesMap(L);
   for(var r=0;r<L.size;r++){marks.push(new Array(L.size).fill(false));grid.push(new Array(L.size).fill(null));locked.push(new Array(L.size).fill(false));}
   (L.walls||[]).forEach(function(w){locked[w[0]][w[1]]=true;grid[w[0]][w[1]]="wall";});
   L.colors.forEach(function(c){(L.given[c]||[]).forEach(function(g){grid[g[0]][g[1]]=c;locked[g[0]][g[1]]=true;});});
@@ -419,7 +425,7 @@ function linksPossible(sol){
     var n=cells.length;if(n<2)return true;
     for(var k in links)if(links[k].length>2)return false;
     var onEdge=function(i){var q=cells[i];return q[0]===0||q[1]===0||q[0]===S-1||q[1]===S-1};
-    var nbrs=cells.map(function(q){var o=[];D.forEach(function(d){var j=idx[(q[0]+d[0])+","+(q[1]+d[1])];if(j!==undefined)o.push(j)});return o});
+    var nbrs=cells.map(function(q){var o=[];D.forEach(function(d){var j=idx[(q[0]+d[0])+","+(q[1]+d[1])];if(j!==undefined&&!blocked(q[0],q[1],q[0]+d[0],q[1]+d[1]))o.push(j)});return o});
     var seen=[],steps=0;
     function go(u,count){
       if(++steps>400000)return true;               // give up searching: don't accuse the player
@@ -512,6 +518,11 @@ function mixOf(arr){
 }
 // Paths may run right next to themselves (snaking): touching blocks are only joined where the path really goes.
 var D4=[[1,0],[-1,0],[0,1],[0,-1]];
+// Bold lines on the grid block connections: a path cannot cross one, so the two blocks beside a line can never be linked.
+var curLines={};
+function lineKeyOf(r,c,r2,c2){return (r2<r||(r2===r&&c2<c))?r2+","+c2+"|"+r+","+c:r+","+c+"|"+r2+","+c2}
+function blocked(r,c,r2,c2){return !!curLines[lineKeyOf(r,c,r2,c2)]}
+function linesMap(L){var m={};(L.lines||[]).forEach(function(l){var r=l[0],c=l[1];if(l[2]==="r")m[lineKeyOf(r,c,r,c+1)]=1;else m[lineKeyOf(r,c,r+1,c)]=1});return m}
 function colCells(col){
   var s=grid.length,cells=[];
   for(var r=0;r<s;r++)for(var c=0;c<s;c++)if(mem(grid[r][c]).indexOf(col)>=0)cells.push([r,c]);
@@ -521,7 +532,7 @@ function colCells(col){
 function hamPath(cells,edge){
   var n=cells.length,s=grid.length,idx={};
   cells.forEach(function(p,i){idx[p[0]+","+p[1]]=i});
-  var nb=cells.map(function(p){var o=[];D4.forEach(function(d){var k=(p[0]+d[0])+","+(p[1]+d[1]);if(idx[k]!==undefined)o.push(idx[k])});return o});
+  var nb=cells.map(function(p){var o=[];D4.forEach(function(d){var k=(p[0]+d[0])+","+(p[1]+d[1]);if(idx[k]!==undefined&&!blocked(p[0],p[1],p[0]+d[0],p[1]+d[1]))o.push(idx[k])});return o});
   var onEdge=function(i){var p=cells[i];return p[0]===0||p[1]===0||p[0]===s-1||p[1]===s-1};
   var vis=[],path=[],steps=0,found=null,seen=[],stack=[];
   // Cut off dead ends early: everything left must still be reachable, and at most one left-over block (the far end of the path) may have nowhere to continue.
@@ -563,7 +574,7 @@ function groups(cells){
   cells.forEach(function(p){
     var k=p[0]+","+p[1];if(seen[k])return;
     var g=[],st=[p];seen[k]=1;
-    while(st.length){var q=st.pop();g.push(q);D4.forEach(function(d){var a=q[0]+d[0],b=q[1]+d[1],kk=a+","+b;if(set[kk]&&!seen[kk]){seen[kk]=1;st.push(set[kk])}})}
+    while(st.length){var q=st.pop();g.push(q);D4.forEach(function(d){var a=q[0]+d[0],b=q[1]+d[1],kk=a+","+b;if(set[kk]&&!seen[kk]&&!blocked(q[0],q[1],a,b)){seen[kk]=1;st.push(set[kk])}})}
     out.push(g);
   });
   return out;
@@ -571,7 +582,7 @@ function groups(cells){
 // Greedy split of a group that cannot be one path (still being drawn): walk from the most tucked-away block.
 function greedyPaths(g){
   var set={},out=[];g.forEach(function(p){set[p[0]+","+p[1]]=p});
-  var free=function(p){var o=[];D4.forEach(function(d){var q=set[(p[0]+d[0])+","+(p[1]+d[1])];if(q)o.push(q)});return o};
+  var free=function(p){var o=[];D4.forEach(function(d){var q=set[(p[0]+d[0])+","+(p[1]+d[1])];if(q&&!blocked(p[0],p[1],q[0],q[1]))o.push(q)});return o};
   while(Object.keys(set).length){
     var left=Object.keys(set).map(function(k){return set[k]});
     left.sort(function(a,b){return free(a).length-free(b).length});
@@ -594,7 +605,7 @@ function chainPaths(col){
   cells.forEach(function(o){
     var k=o.p[0]+","+o.p[1];par[k]=k;deg[k]=0;adj[k]=[];
     var cand=[];
-    D4.forEach(function(d){var q=(o.p[0]+d[0])+","+(o.p[1]+d[1]);if(par[q]!==undefined&&deg[q]<2)cand.push(q)});
+    D4.forEach(function(d){var q=(o.p[0]+d[0])+","+(o.p[1]+d[1]);if(par[q]!==undefined&&deg[q]<2&&!blocked(o.p[0],o.p[1],o.p[0]+d[0],o.p[1]+d[1]))cand.push(q)});
     cand.sort(function(a,b){return(by[b]||0)-(by[a]||0)});
     cand.forEach(function(q){
       if(deg[k]>=2||find(q)===find(k))return;
@@ -631,12 +642,14 @@ function lkReach(col,a,b){
 }
 // A block can join at most two others of its color, and a link may not close the path into a loop.
 function addLink(col,a,b){
+  if(blocked(a[0],a[1],b[0],b[1]))return false;
   if(lkHas(col,a,b)||lkDeg(col,a)>=2||lkDeg(col,b)>=2||lkReach(col,a,b))return false;
   lk[lkKey(col,a,b)]=1;lkAge[lkKey(col,a,b)]=++lkN;return true;
 }
 // Connecting a block that already has two connections of this color lets go of one of them: a connection shared with another color goes first, otherwise the older one.
 function lkShared(col,a,b){var n=0;PRIMS.forEach(function(c){if(c!==col&&lkHas(c,a,b))n++});return n}
 function linkBreaking(col,a,b,protect){
+  if(blocked(a[0],a[1],b[0],b[1]))return false;
   if(lkHas(col,a,b))return false;
   var freed=[];
   var undo=function(){freed.forEach(function(k){lk[k]=1});};
@@ -719,7 +732,7 @@ function drawBoard(){
   b.style.gridTemplateColumns="repeat("+s+",minmax(0,1fr)) minmax(2.2em,max-content)";b.style.setProperty("--cf",s>=6?"clamp(.75rem,3.6vw,1.15rem)":"");
   for(var r=0;r<s;r++){
     for(var c=0;c<s;c++){
-      var d=document.createElement("button");d.className="cell"+(r===0?" t":"")+(c===0?" l":"");
+      var d=document.createElement("button");d.className="cell"+(r===0?" t":"")+(c===0?" l":"")+(c<s-1&&blocked(r,c,r,c+1)?" wr":"")+(r<s-1&&blocked(r,c,r+1,c)?" wd":"");
       var v=grid[r][c];
       if(v==="wall"){var wt=document.createElement("span");wt.className="trk";var wn=document.createElement("i");wn.className="nd";wn.style.background=HEX.wall;wt.appendChild(wn);d.appendChild(wt);}
       else if(v)d.appendChild(track(r,c,v));
@@ -806,7 +819,7 @@ function autoLink(r,c){
     var cands=[];
     D4.forEach(function(d){var q=[r+d[0],c+d[1]];
       if(q[0]<0||q[1]<0||q[0]>=grid.length||q[1]>=grid.length)return;
-      if(mem(grid[q[0]][q[1]]).indexOf(col)>=0&&lkDeg(col,q)<2)cands.push(q)});
+      if(mem(grid[q[0]][q[1]]).indexOf(col)>=0&&lkDeg(col,q)<2&&!blocked(r,c,q[0],q[1]))cands.push(q)});
     if(cands.length===1&&addLink(col,[r,c],cands[0]))added=true;
   });
   if(added){drawBoard();check()}
@@ -827,7 +840,7 @@ function lineTarget(rc,x,y){
   var nb=[rc[0]+cand[0][1],rc[1]+cand[0][2]];
   if(nb[0]<0||nb[1]<0||nb[0]>=s||nb[1]>=s)return null;
   var a=grid[rc[0]][rc[1]],b=grid[nb[0]][nb[1]];
-  if(!a||!b||a==="wall"||b==="wall")return null;
+  if(!a||!b||a==="wall"||b==="wall"||blocked(rc[0],rc[1],nb[0],nb[1]))return null;
   var both=mem(pick).filter(function(col){return PRIMS.indexOf(col)>=0&&mem(a).indexOf(col)>=0&&mem(b).indexOf(col)>=0});
   return both.length?{A:rc,B:nb,both:both}:null;
 }
@@ -1006,16 +1019,16 @@ function check(){
 // Paint the solution, mark some blocks as givens, and the clues are worked out for you. Then check that the puzzle has exactly one solution.
 var testing=false,edToken=0;
 var ED_ORDER=["red","blue","yellow","purple","orange","green","black"];
-var edSt={},ed={size:5,grid:[],given:[],q:{},tool:"red",giv:false,title:""};
+var edSt={},ed={size:5,grid:[],given:[],q:{},tool:"red",giv:false,title:"",lines:[]};
 function edBlank(n){var g=[],v=[];for(var r=0;r<n;r++){g.push(new Array(n).fill(null));v.push(new Array(n).fill(false))}return{g:g,v:v}}
 function edInit(){
   var b=edBlank(ed.size);ed.grid=b.g;ed.given=b.v;ed.q={};
   try{
     var s=JSON.parse(localStorage.getItem("colormesh-editor")||"null");
-    if(s&&s.size>=3&&s.size<=9&&s.grid&&s.grid.length===s.size){ed.size=s.size;ed.grid=s.grid;ed.given=s.given;ed.q=s.q||{};ed.title=s.title||""}
+    if(s&&s.size>=3&&s.size<=9&&s.grid&&s.grid.length===s.size){ed.size=s.size;ed.grid=s.grid;ed.given=s.given;ed.q=s.q||{};ed.title=s.title||"";ed.lines=s.lines||[]}
   }catch(e){}
 }
-function edSave(){try{localStorage.setItem("colormesh-editor",JSON.stringify({size:ed.size,grid:ed.grid,given:ed.given,q:ed.q,title:ed.title}))}catch(e){}}
+function edSave(){try{localStorage.setItem("colormesh-editor",JSON.stringify({size:ed.size,grid:ed.grid,given:ed.given,q:ed.q,title:ed.title,lines:ed.lines}))}catch(e){}}
 function edColors(){
   var used={};
   ed.grid.forEach(function(row){row.forEach(function(v){if(v&&v!=="wall"){used[v]=1;(MIX[v]||[]).forEach(function(p){used[p]=1})}})});
@@ -1023,7 +1036,7 @@ function edColors(){
 }
 function edCount(col,r){var n=0;ed.grid[r].forEach(function(v){if(v===col)n++});return n}
 function edLevel(){
-  var S=ed.size,cols=edColors(),L={name:"Level "+(LEVELS.length+(testing?0:1)),title:ed.title,size:S,colors:cols,given:{},walls:[],hint:"",rows:{}};
+  var S=ed.size,cols=edColors(),L={name:"Level "+(LEVELS.length+(testing?0:1)),title:ed.title,size:S,colors:cols,given:{},walls:[],lines:ed.lines.map(function(l){return l.slice()}),hint:"",rows:{}};
   cols.forEach(function(c){L.given[c]=[];L.rows[c]=[]});
   for(var r=0;r<S;r++){
     for(var c=0;c<S;c++){
@@ -1039,7 +1052,7 @@ function edCode(L){
   var g=L.colors.filter(function(c){return L.given[c].length}).map(function(c){return c+":["+L.given[c].map(function(p){return"["+p+"]"}).join(",")+"]"}).join(",");
   var rows=L.colors.map(function(c){return c+":["+L.rows[c].map(function(v){return v===null?"null":v===Q?"Q":v}).join(",")+"]"}).join(",");
   return '{name:"'+L.name+'",title:'+JSON.stringify(L.title||"")+',size:'+L.size+',colors:'+JSON.stringify(L.colors)+',given:{'+g+'}'+
-    (L.walls.length?',walls:['+L.walls.map(function(p){return"["+p+"]"}).join(",")+']':'')+',hint:"",\n  rows:{'+rows+'}},';
+    (L.walls.length?',walls:['+L.walls.map(function(p){return"["+p+"]"}).join(",")+']':'')+(L.lines&&L.lines.length?',lines:['+L.lines.map(function(p){return'['+p[0]+','+p[1]+',"'+p[2]+'"]'}).join(",")+']':'')+',hint:"",\n  rows:{'+rows+'}},';
 }
 function edLocked(){return ed.grid.map(function(row,r){return row.map(function(v,c){return v==="wall"||(!!v&&ed.given[r][c])})})}
 function edStatus(){
@@ -1053,12 +1066,12 @@ function edStatus(){
 }
 function edDraw(){
   var S=ed.size,b=$("edboard");b.innerHTML="";
-  grid=ed.grid;locked=edLocked();st=edSt;buildLinksGeo();
+  curLines=linesMap({lines:ed.lines});grid=ed.grid;locked=edLocked();st=edSt;buildLinksGeo();
   b.style.gridTemplateColumns="repeat("+S+",minmax(0,1fr)) minmax(2.2em,max-content)";b.style.setProperty("--cf",S>=6?"clamp(.75rem,3.6vw,1.15rem)":"");
   var cols=edColors();
   for(var r=0;r<S;r++){
     for(var c=0;c<S;c++){
-      var d=document.createElement("button");d.className="cell"+(r===0?" t":"")+(c===0?" l":"");
+      var d=document.createElement("button");d.className="cell"+(r===0?" t":"")+(c===0?" l":"")+(c<S-1&&blocked(r,c,r,c+1)?" wr":"")+(r<S-1&&blocked(r,c,r+1,c)?" wd":"");
       var v=ed.grid[r][c];
       if(v==="wall"){var wt=document.createElement("span");wt.className="trk";var wn=document.createElement("i");wn.className="nd";wn.style.background=HEX.wall;wt.appendChild(wn);d.appendChild(wt)}
       else if(v)d.appendChild(track(r,c,v));
@@ -1079,10 +1092,11 @@ function edDraw(){
 }
 function edTray(){
   var t=$("edtray");t.innerHTML="";t.className="tray many";
-  ED_ORDER.concat(["wall","erase"]).forEach(function(k){
+  ED_ORDER.concat(["wall","line","erase"]).forEach(function(k){
     var b=document.createElement("button");b.className="sw"+(k==="erase"?" er":"")+(k==="black"?" bk":"");
-    if(k!=="erase")b.style.background=HEX[k];
-    b.setAttribute("aria-label",k==="erase"?"eraser":k+" block");b.setAttribute("aria-pressed",String(ed.tool===k));
+    if(k==="line"){b.style.background="var(--panel)";b.style.border="1px solid var(--line)";b.style.position="relative";var bar=document.createElement("i");bar.style.cssText="position:absolute;left:50%;top:15%;bottom:15%;width:5px;margin-left:-2.5px;background:var(--ink)";b.appendChild(bar)}
+    else if(k!=="erase")b.style.background=HEX[k];
+    b.setAttribute("aria-label",k==="erase"?"eraser":k==="line"?"bold line":k+" block");b.setAttribute("aria-pressed",String(ed.tool===k));
     if(k==="erase")b.textContent="×";
     b.onclick=function(){ed.tool=k;edTray()};t.appendChild(b);
   });
@@ -1114,6 +1128,16 @@ function edCell(x,y){
   b.addEventListener("pointerdown",function(e){
     if(e.pointerType==="mouse"&&e.button!==0)return;
     var rc=edCell(e.clientX,e.clientY);if(!rc)return;e.preventDefault();
+    if(ed.tool==="line"){
+      var S0=ed.size,el=b.children[rc[0]*(S0+1)+rc[1]],rt=el.getBoundingClientRect();
+      var dd=[[e.clientX-rt.left,"l"],[rt.right-e.clientX,"r"],[e.clientY-rt.top,"u"],[rt.bottom-e.clientY,"d"]].sort(function(p,q){return p[0]-q[0]})[0][1];
+      var r0=rc[0],c0=rc[1];
+      if(dd==="l"){c0--;dd="r"}else if(dd==="u"){r0--;dd="d"}
+      if(r0<0||c0<0||r0>=S0||c0>=S0||(dd==="r"&&c0>=S0-1)||(dd==="d"&&r0>=S0-1))return;
+      var ix=-1;ed.lines.forEach(function(l,i){if(l[0]===r0&&l[1]===c0&&l[2]===dd)ix=i});
+      if(ix>=0)ed.lines.splice(ix,1);else ed.lines.push([r0,c0,dd]);
+      edChanged();return;
+    }
     try{b.setPointerCapture(e.pointerId)}catch(x){}
     var cur0=ed.grid[rc[0]][rc[1]],t=ed.tool,want=t==="erase"?null:t;
     var matches=want!==null&&cur0===want&&(want==="wall"||ed.given[rc[0]][rc[1]]===ed.giv);
@@ -1137,7 +1161,7 @@ function edCell(x,y){
 function edResize(n){
   var b=edBlank(n);
   for(var r=0;r<Math.min(n,ed.size);r++)for(var c=0;c<Math.min(n,ed.size);c++){b.g[r][c]=ed.grid[r][c];b.v[r][c]=ed.given[r][c]}
-  ed.size=n;ed.grid=b.g;ed.given=b.v;ed.q={};edSt={};edChanged();
+  ed.size=n;ed.grid=b.g;ed.given=b.v;ed.q={};edSt={};ed.lines=ed.lines.filter(function(l){return l[0]<n&&l[1]<n&&(l[2]==="r"?l[1]<n-1:l[0]<n-1)});edChanged();
 }
 // Uniqueness check: tries every way to fill the grid that matches the clues and counts those that solve it (stops at 3).
 function* edSolve(L,stopAt){
@@ -1193,10 +1217,10 @@ function* edSolve(L,stopAt){
       for(var a=0;a<=last;a++)for(var b=0;b<S;b++){
         if(!inP(rows[a][b],p))continue;
         var d=0;
-        if(b>0&&inP(rows[a][b-1],p))d++;
-        if(b<S-1&&inP(rows[a][b+1],p))d++;
-        if(a>0&&inP(rows[a-1][b],p))d++;
-        if(a<S-1&&a+1<=r&&inP(rows[a+1][b],p))d++;
+        if(b>0&&inP(rows[a][b-1],p)&&!blocked(a,b,a,b-1))d++;
+        if(b<S-1&&inP(rows[a][b+1],p)&&!blocked(a,b,a,b+1))d++;
+        if(a>0&&inP(rows[a-1][b],p)&&!blocked(a,b,a-1,b))d++;
+        if(a<S-1&&a+1<=r&&inP(rows[a+1][b],p)&&!blocked(a,b,a+1,b))d++;
         if(d===1){ones++;if(ones>2||!(a===0||b===0||b===S-1||a===S-1))return false}
       }
     }
@@ -1212,14 +1236,14 @@ function* edSolve(L,stopAt){
         if(seen[a+","+b]||!inP(rows[a][b],p))continue;
         ncomp++;var stk=[[a,b]],touch=false;seen[a+","+b]=1;
         while(stk.length){var q=stk.pop();if(q[0]===r)touch=true;
-          [[1,0],[-1,0],[0,1],[0,-1]].forEach(function(d){var x=q[0]+d[0],y=q[1]+d[1];if(x<0||x>r||y<0||y>=S||seen[x+","+y]||!inP(rows[x][y],p))return;seen[x+","+y]=1;stk.push([x,y])})}
+          [[1,0],[-1,0],[0,1],[0,-1]].forEach(function(d){var x=q[0]+d[0],y=q[1]+d[1];if(x<0||x>r||y<0||y>=S||seen[x+","+y]||!inP(rows[x][y],p)||blocked(q[0],q[1],x,y))return;seen[x+","+y]=1;stk.push([x,y])})}
         if(!touch&&(rem>0||ncomp>1)){bad=true;break}
       }
       if(bad)return false;
     }
     return true;
   }
-  var saved=grid;
+  var saved=grid,savedLines=curLines;curLines=linesMap(L);
   function* dfs(r){
     if(found.length>=stopAt||aborted)return;
     if(r===S){
@@ -1240,7 +1264,7 @@ function* edSolve(L,stopAt){
     }
   }
   yield* dfs(0);
-  grid=saved;
+  grid=saved;curLines=savedLines;
   return{found:found,aborted:aborted};
 }
 function edMini(g){
@@ -1295,7 +1319,7 @@ $("edloadgo").onclick=function(){
     var out=r.value;
     if(!out.found.length){res.textContent=out.aborted?"That level is too big to load automatically.":"Could not find that level's solution.";return}
     var n=Lv.size,b=edBlank(n);
-    ed.size=n;ed.title=Lv.title||"";ed.grid=out.found[0].map(function(row){return row.map(function(v){return v||null})});ed.given=b.v;ed.q={};edSt={};
+    ed.size=n;ed.lines=(Lv.lines||[]).map(function(l){return l.slice()});ed.title=Lv.title||"";ed.grid=out.found[0].map(function(row){return row.map(function(v){return v||null})});ed.given=b.v;ed.q={};edSt={};
     Lc.colors.forEach(function(c){Lc.given[c].forEach(function(p){ed.given[p[0]][p[1]]=true});(Lv.rows[c]||[]).forEach(function(v,r2){if(v===Q)ed.q[c+r2]=true})});
     $("edsize").value=n;$("edtitle").value=ed.title;
     edChanged();edTray();
@@ -1307,7 +1331,7 @@ $("edback").onclick=function(){edToken++;showMenu()};
 $("edsize").onchange=function(){edResize(+this.value)};
 $("edtitle").oninput=function(){ed.title=this.value;edSave()};
 $("edcheck").onclick=edCheck;
-$("edclear").onclick=function(){var b=edBlank(ed.size);ed.grid=b.g;ed.given=b.v;ed.q={};edSt={};edChanged()};
+$("edclear").onclick=function(){var b=edBlank(ed.size);ed.lines=[];ed.grid=b.g;ed.given=b.v;ed.q={};edSt={};edChanged()};
 $("edplay").onclick=function(){
   var L=edLevel();
   if(!L.colors.length){$("edresult").textContent="Paint a solution first.";return}
