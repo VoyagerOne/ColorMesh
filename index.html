@@ -37,9 +37,11 @@ h1 span{background:linear-gradient(90deg,var(--red),var(--purple),var(--blue));-
 .lv:disabled:hover{background:transparent;color:var(--muted)}
 .lv.done{border-color:var(--green)}
 .lv.done::after{content:"\2713";position:absolute;top:4px;right:8px;font-size:.95rem;color:var(--green)}
-.bar{display:flex;align-items:center;gap:14px;margin:14px 0 12px}
+.bar .back{white-space:nowrap;flex:none}
+.bar{display:flex;align-items:center;gap:10px;margin:14px 0 12px}
 .act.back{margin-left:0}
 .lvl{font-weight:800;font-size:1.15rem}
+.stars{margin-left:auto;font-size:1.2rem;letter-spacing:0;flex:none;line-height:1;color:#d9dde3;white-space:nowrap}.stars b{color:#f5a623;font-weight:400}
 .lv:focus-visible,.sw:focus-visible,.cell:focus-visible,.act:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 .hint.redhint{color:#c62a3a}
 .cell.lkflash{animation:lkf .45s ease-out}
@@ -141,7 +143,7 @@ h1 span{background:linear-gradient(90deg,var(--red),var(--purple),var(--blue));-
 </div>
 </section>
 <section id="game" hidden>
-<div class="bar"><button class="act back" id="back">&larr; Levels</button><span class="lvl" id="lvl"></span></div>
+<div class="bar"><button class="act back" id="back">&larr; Levels</button><span class="lvl" id="lvl"></span><span class="stars" id="stars" hidden></span></div>
 <div class="hint" id="hint"></div>
 <div class="win" id="win" aria-live="polite"></div>
 <div class="board" id="board"></div>
@@ -167,17 +169,17 @@ h1 span{background:linear-gradient(90deg,var(--red),var(--purple),var(--blue));-
 // "given" blocks are locked. Each color must form one unbroken path that starts and ends on the edge. Every level has exactly one solution.
 var Q="?";
 var LEVELS=[
- {name:"Level 1",title:"The Red Thin Line",size:5,colors:["red"],given:{},
+ {name:"Level 1",title:"The Red Thin Line",stars:1,size:5,colors:["red"],given:{},
   hint:"Tap to place blocks, then slide from one block to the next to connect them. The number to the right shows how many blocks to use.",
   rows:{red:[null,null,5,null,null]}},
- {name:"Level 2",title:"Bracket",size:5,colors:["red"],given:{},walls:[[2,0]],hint:"",
+ {name:"Level 2",title:"Bracket",stars:1,size:5,colors:["red"],given:{},walls:[[2,0]],hint:"",
   rows:{red:[null,1,1,5,null]}},
- {name:"Level 3",title:"Door",size:5,colors:["red"],given:{red:[[2,4]]},hint:"The path must be one unbroken line that starts and ends at the edge. Placed blocks are locked.",
+ {name:"Level 3",title:"Door",stars:1,size:5,colors:["red"],given:{red:[[2,4]]},hint:"The path must be one unbroken line that starts and ends at the edge. Placed blocks are locked.",
   rows:{red:[5,2,1,2,5]}},
- {name:"Level 4",title:"Dual Paths",size:5,colors:["red","blue"],given:{},walls:[[0,0],[2,2]],
+ {name:"Level 4",title:"Dual Paths",stars:1,size:5,colors:["red","blue"],given:{},walls:[[0,0],[2,2]],
   hint:"A path must not branch off.",
   rows:{red:[null,null,4,3,null],blue:[1,5,null,null,null]}},
- {name:"Level 5",title:"Intersection",size:5,colors:["red","blue","purple"],given:{blue:[[0,2]]},
+ {name:"Level 5",title:"Intersection",stars:1,size:5,colors:["red","blue","purple"],given:{blue:[[0,2]]},
   hint:"If 2 paths intersect, they mix and create a new color. Red + blue = purple. Place one color on top of the other to mix them.",
   rows:{red:[null,null,4,null,null],blue:[1,1,null,1,1],purple:[null,null,1,null,null]}},
  {name:"Level 6",title:"Merging",size:5,colors:["red","blue","purple"],given:{blue:[[0,4]]},walls:[[3,3],[4,1]],
@@ -186,7 +188,7 @@ var LEVELS=[
  {name:"Level 7",title:"Links",size:5,colors:["red","blue","purple"],given:{red:[[0,4],[3,4]],blue:[[4,1],[4,3]]},walls:[[4,2]],
   hint:"",
   rows:{red:[3,1,null,2,null],blue:[null,null,3,1,3],purple:[null,null,1,1,null]}},
- {name:"Level 8",title:"Follow The Yellow Brick Road",size:7,colors:["yellow"],given:{yellow:[[0,0],[6,6]]},
+ {name:"Level 8",title:"Follow The Yellow Brick Road",stars:2,size:7,colors:["yellow"],given:{yellow:[[0,0],[6,6]]},
   walls:[[2,4],[3,1],[3,4],[4,3],[5,6],[6,3]],hint:"",
   rows:{yellow:[2,4,4,4,4,3,6]}},
  {name:"Level 9",title:"Green Thumb",size:5,colors:["blue","yellow","green"],given:{blue:[[3,0],[3,4]],yellow:[[4,1],[4,3]]},hint:"'?' indicates one or more blocks for that color.",
@@ -244,6 +246,7 @@ function load(i,fresh){
   pick=L.colors[0];
   $("hint").textContent=L.hint;$("hint").hidden=!L.hint;$("hint").classList.toggle("redhint",!!L.hint);$("msg").textContent="";$("win").textContent="";
   $("lvl").textContent=(i+1)+(L.title?" - "+L.title:"");
+  var stEl=$("stars"),sn=L.stars|0;stEl.hidden=!sn;stEl.innerHTML=sn?"<b>"+"\u2605".repeat(sn)+"</b>"+"\u2605".repeat(5-sn):"";stEl.setAttribute("aria-label","Difficulty "+sn+" of 5");
   $("title").hidden=true;$("menu").hidden=true;$("game").hidden=false;
   // Revisiting a solved level shows the player's saved solution (it is only used if it still solves the level).
   var sv=(!fresh&&doneSet[i])?sols[i]:null;
