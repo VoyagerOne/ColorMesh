@@ -974,11 +974,12 @@ function celebrate(){
     if(!fx){playWin();return}
     var L=LEVELS[cur],s=L.size,cellsEl=$("board").querySelectorAll(".cell");
     // The board clears, then each path grows back one block at a time: red first, then blue, then yellow.
-    var when={},maxLen=1,off=0;
+    var when={},tcol={},maxLen=1,off=0;
     PRIMS.forEach(function(col){
       if(L.colors.indexOf(col)<0&&!L.colors.some(function(c){return mem(c).indexOf(col)>=0}))return;
       var o=pathOrder(col);if(!o.length)return;
-      o.forEach(function(p,i){var k=p[0]*s+p[1];if(when[k]===undefined||off+i<when[k])when[k]=off+i});
+      tcol[col]={};
+      o.forEach(function(p,i){var k=p[0]*s+p[1];if(tcol[col][k]===undefined)tcol[col][k]=off+i;if(when[k]===undefined||off+i<when[k])when[k]=off+i});
       off+=o.length;
     });
     maxLen=Math.max(1,off);
@@ -986,6 +987,31 @@ function celebrate(){
     for(var k in when){
       var trk=cellsEl[k].querySelector(".trk");if(!trk||!trk.animate)continue;
       trk.animate([{transform:"scale(.2)",opacity:0},{transform:"scale(1.18)",opacity:1,offset:.6},{transform:"scale(1)",opacity:1}],{duration:608,delay:base+when[k]*step,easing:"ease-out",fill:"backwards"});
+    }
+    // Where a later path crosses an earlier one, the block (and its connectors) change color when that path arrives: red then blue turns purple, a third path turns it black.
+    var stage=function(el,prop,times,colorOf){
+      if(!el||!el.animate||times.length<2)return;
+      times.sort(function(x,y){return x[0]-y[0]});var set=[];
+      times.forEach(function(t,i){set.push(t[1]);var c=colorOf(set.slice());var kf={};kf[prop]=c;
+        el.animate([kf,kf],{duration:1,delay:base+t[0]*step,fill:i===0?"both":"forwards"});});
+    };
+    for(var kk in when){
+      var gv=grid[Math.floor(kk/s)][kk%s],trk2=cellsEl[kk].querySelector(".trk");if(!trk2)continue;
+      var cr=Math.floor(kk/s),cc=kk%s;
+      var tl=mem(gv).filter(function(p){return tcol[p]&&tcol[p][kk]!==undefined}).map(function(p){return[tcol[p][kk],p]});
+      stage(trk2.querySelector(".nd"),"backgroundColor",tl.slice(),function(set){return HEX[mixOf(set)]});
+      if(tl.length>1){var tmax=Math.max.apply(null,tl.map(function(x){return x[0]}));
+        if(trk2.animate)trk2.animate([{transform:"scale(1)"},{transform:"scale(1.14)",offset:.4},{transform:"scale(1)"}],{duration:420,delay:base+tmax*step+300})}
+      [["u",-1,0],["d",1,0],["l",0,-1],["r",0,1]].forEach(function(d){
+        var arm=trk2.querySelector(".am."+d[0]);if(!arm)return;
+        var nr=cr+d[1],nc=cc+d[2],cols=links[cr+","+cc+">"+nr+","+nc]||[];
+        var at=[];cols.forEach(function(p){var ta=tcol[p]&&tcol[p][kk],tb=tcol[p]&&tcol[p][nr*s+nc];if(ta!==undefined&&tb!==undefined)at.push([Math.max(ta,tb),p])});
+        if(!at.length)return;
+        at.sort(function(x,y){return x[0]-y[0]});
+        if(at[0][0]>0&&arm.animate)arm.animate([{opacity:0},{opacity:0}],{duration:Math.max(1,base+at[0][0]*step)});
+        if(at.length>1)stage(arm,"backgroundColor",at.slice(),function(set){return HEX[mixOf(set)]});
+        else if(arm.animate){var kf0={backgroundColor:HEX[at[0][1]]};arm.animate([kf0,kf0],{duration:1,delay:base+at[0][0]*step,fill:"both"})}
+      });
     }
     // A soft tone for each block as it grows (one per color at each beat), then the win chord as the confetti lands.
     var beats={};
