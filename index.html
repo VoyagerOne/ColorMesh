@@ -41,6 +41,8 @@ h1 span{background:linear-gradient(90deg,var(--red),var(--purple),var(--blue));-
 .bar{display:flex;align-items:center;gap:10px;margin:14px 0 12px}
 .act.back{margin-left:0}
 .lvl{font-weight:800;font-size:1.15rem}
+.lvlrow .lvl{font-weight:400}
+.lvlrow{display:flex;align-items:center;gap:10px;margin:-2px 0 12px}
 .stars{margin-left:auto;font-size:1.2rem;letter-spacing:0;flex:none;line-height:1;color:#d9dde3;white-space:nowrap}.stars b{color:#f5a623;font-weight:400}
 .lv:focus-visible,.sw:focus-visible,.cell:focus-visible,.act:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 .hint.redhint{color:#c62a3a}
@@ -143,7 +145,8 @@ h1 span{background:linear-gradient(90deg,var(--red),var(--purple),var(--blue));-
 </div>
 </section>
 <section id="game" hidden>
-<div class="bar"><button class="act back" id="back">&larr; Levels</button><span class="lvl" id="lvl"></span><span class="stars" id="stars" hidden></span></div>
+<div class="bar"><button class="act back" id="back">&larr; Levels</button></div>
+<div class="lvlrow"><span class="lvl" id="lvl"></span><span class="stars" id="stars" hidden></span></div>
 <div class="hint" id="hint"></div>
 <div class="win" id="win" aria-live="polite"></div>
 <div class="board" id="board"></div>
