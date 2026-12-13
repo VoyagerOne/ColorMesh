@@ -41,6 +41,7 @@ h1 span{background:linear-gradient(90deg,var(--red),var(--purple),var(--blue));-
 .bar{display:flex;align-items:center;gap:10px;margin:14px 0 12px}
 .act.back{margin-left:0}
 .lvl{font-weight:800;font-size:1.15rem}
+#nextslot button{font:inherit;font-size:.95rem;font-weight:600;padding:8px 14px;border:0;background:var(--ink);color:var(--bg);border-radius:8px;cursor:pointer;white-space:nowrap}
 .lvlrow .lvl{font-weight:400}
 .lvlrow{display:flex;align-items:center;gap:10px;margin:-2px 0 12px}
 .stars{margin-left:auto;font-size:1.2rem;letter-spacing:0;flex:none;line-height:1;color:#d9dde3;white-space:nowrap}.stars b{color:#f5a623;font-weight:400}
@@ -51,7 +52,7 @@ h1 span{background:linear-gradient(90deg,var(--red),var(--purple),var(--blue));-
 .cell.wr::before{right:-2.5px;top:-1px;bottom:-1px;width:5px}
 .cell.wd::after{bottom:-2.5px;left:-1px;right:-1px;height:5px}
 @keyframes lkf{0%{box-shadow:inset 0 0 0 3px #f5a623}100%{box-shadow:inset 0 0 0 3px rgba(245,166,35,0)}}
-.hint{background:var(--panel);border:1px solid var(--line);padding:10px 12px;font-size:.9rem;line-height:1.45;margin-bottom:14px;border-radius:4px}
+.hint{background:none;border:0;padding:2px 0;font-size:.9rem;line-height:1.45;margin-bottom:14px}
 .board{display:grid;gap:0;width:100%;user-select:none;touch-action:none;position:relative}
 .cell.t{border-top:1px solid var(--grid)}
 .cell.l{border-left:1px solid var(--grid)}
@@ -93,7 +94,8 @@ h1 span{background:linear-gradient(90deg,var(--red),var(--purple),var(--blue));-
 .trow .clr.arm{background:#c62a3a;border-color:#c62a3a;color:#fff;font-weight:700}
 .sw[aria-pressed="true"]{outline:3px solid var(--ink);outline-offset:3px}
 .act{font:inherit;margin-left:auto;padding:8px 14px;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:6px;cursor:pointer}
-.win{min-height:2.2rem;margin-bottom:8px;font-weight:800;font-size:1.4rem;color:var(--green);display:flex;align-items:center;gap:14px}
+.win:empty{display:none}
+.win{margin-bottom:8px;font-weight:800;font-size:1.4rem;color:var(--green);display:flex;align-items:center;gap:14px}
 .win button{font:inherit;font-size:.95rem;font-weight:600;padding:6px 12px;border:0;background:var(--ink);color:var(--bg);border-radius:6px;cursor:pointer}
 .win button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 .msg{min-height:3em;margin-top:16px;font-weight:600}
@@ -145,7 +147,7 @@ h1 span{background:linear-gradient(90deg,var(--red),var(--purple),var(--blue));-
 </div>
 </section>
 <section id="game" hidden>
-<div class="bar"><button class="act back" id="back">&larr; Levels</button></div>
+<div class="bar"><button class="act back" id="back">&larr; Levels</button><span id="nextslot"></span></div>
 <div class="lvlrow"><span class="lvl" id="lvl"></span><span class="stars" id="stars" hidden></span></div>
 <div class="hint" id="hint"></div>
 <div class="win" id="win" aria-live="polite"></div>
@@ -240,7 +242,7 @@ var $=function(id){return document.getElementById(id)};
 var checkLabel="",checkTimer=null,checksLeft=5,hintLabel="",hintTimer=null;
 var hintMsg="",hintKeep=false,hintBusy=false;
 function load(i,fresh){
-  checkLabel="";checksLeft=5;clearTimeout(checkTimer);hintLabel="";clearTimeout(hintTimer);hintMsg="";hintKeep=false;
+  $("nextslot").textContent="";checkLabel="";checksLeft=5;clearTimeout(checkTimer);hintLabel="";clearTimeout(hintTimer);hintMsg="";hintKeep=false;
   cur=i;var L=LEVELS[i];solved=false;if(typeof disarmClear==="function")disarmClear();
   grid=[];locked=[];st={};marks=[];lk={};curLines=linesMap(L);
   for(var r=0;r<L.size;r++){marks.push(new Array(L.size).fill(false));grid.push(new Array(L.size).fill(null));locked.push(new Array(L.size).fill(false));}
@@ -258,6 +260,7 @@ function load(i,fresh){
     if(isSolved())solved=true;else{grid=base;lk={}}
   }
   drawTray();drawBoard();
+  try{window.scrollTo(0,0);document.documentElement.scrollTop=0;document.body.scrollTop=0}catch(e){}
   if(solved)showSolved(true);
 }
 // Victory sound: a short synthesized fanfare (no audio files). The Sound button mutes it, and the choice is remembered.
@@ -1006,10 +1009,9 @@ function isSolved(){
   return ok;
 }
 function showSolved(restored){
-  var w=$("win");w.textContent="";
-  var t=document.createElement("span");t.textContent="Solved!";w.appendChild(t);
-  var m=$("msg");m.textContent="";
-  if(cur<LEVELS.length-1){var b=document.createElement("button");b.textContent="Next level";b.onclick=function(){load(cur+1)};w.appendChild(b);}
+  var w=$("win");w.textContent="";var ns=$("nextslot");ns.textContent="";
+    var m=$("msg");m.textContent="";
+  if(cur<LEVELS.length-1){var b=document.createElement("button");b.textContent="Next level \u2192";b.onclick=function(){load(cur+1)};ns.appendChild(b);}
   else m.textContent="That’s every level so far.";
   if(restored)m.textContent=(m.textContent?m.textContent+" ":"")+"Tap Clear to play it again.";
 }
@@ -1019,6 +1021,7 @@ function check(){
   if(!testing){doneSet[cur]=true;saveDone();sols[cur]=grid.map(function(row){return row.slice()});saveSols()}
   buzz();
   showSolved(false);
+  try{window.scrollTo({top:0,behavior:"smooth"})}catch(e){window.scrollTo(0,0)}
   celebrate();
 }
 // ---------- Developer puzzle editor ----------
