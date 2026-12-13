@@ -43,8 +43,9 @@ h1 span{background:linear-gradient(90deg,var(--red),var(--purple),var(--blue));-
 .lvl{font-weight:800;font-size:1.15rem}
 #nextslot button{font:inherit;font-size:.95rem;font-weight:600;padding:8px 14px;border:0;background:var(--ink);color:var(--bg);border-radius:8px;cursor:pointer;white-space:nowrap}
 .lvlrow .lvl{font-weight:400}
+.stars.tip::after{content:"Difficulty";position:absolute;right:0;top:calc(100% + 6px);background:var(--ink);color:var(--bg);font-size:.8rem;padding:4px 8px;border-radius:6px;white-space:nowrap;z-index:20}
 .lvlrow{display:flex;align-items:center;gap:10px;margin:-2px 0 12px}
-.stars{margin-left:auto;font-size:1.2rem;letter-spacing:0;flex:none;line-height:1;color:#d9dde3;white-space:nowrap}.stars b{color:#f5a623;font-weight:400}
+.stars{position:relative;cursor:pointer;margin-left:auto;font-size:1.2rem;letter-spacing:0;flex:none;line-height:1;color:#d9dde3;white-space:nowrap}.stars b{color:#f5a623;font-weight:400}
 .lv:focus-visible,.sw:focus-visible,.cell:focus-visible,.act:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 .hint.redhint{color:#c62a3a}
 .cell.lkflash{animation:lkf .45s ease-out}
@@ -187,48 +188,48 @@ var LEVELS=[
  {name:"Level 5",title:"Intersection",stars:1,size:5,colors:["red","blue","purple"],given:{blue:[[0,2]]},
   hint:"If 2 paths intersect, they mix and create a new color. Red + blue = purple. Place one color on top of the other to mix them.",
   rows:{red:[null,null,4,null,null],blue:[1,1,null,1,1],purple:[null,null,1,null,null]}},
- {name:"Level 6",title:"Merging",size:5,colors:["red","blue","purple"],given:{blue:[[0,4]]},walls:[[3,3],[4,1]],
+ {name:"Level 6",title:"Merging",stars:1,size:5,colors:["red","blue","purple"],given:{blue:[[0,4]]},walls:[[3,3],[4,1]],
   hint:"Every Puzzle has one unique solution. There is no guess work.",
   rows:{red:[2,null,null,null,3],blue:[2,null,null,2,null],purple:[1,1,1,1,null]}},
- {name:"Level 7",title:"Links",size:5,colors:["red","blue","purple"],given:{red:[[0,4],[3,4]],blue:[[4,1],[4,3]]},walls:[[4,2]],
+ {name:"Level 7",title:"Links",stars:1,size:5,colors:["red","blue","purple"],given:{red:[[0,4],[3,4]],blue:[[4,1],[4,3]]},walls:[[4,2]],
   hint:"",
   rows:{red:[3,1,null,2,null],blue:[null,null,3,1,3],purple:[null,null,1,1,null]}},
- {name:"Level 8",title:"Follow The Yellow Brick Road",stars:2,size:7,colors:["yellow"],given:{yellow:[[0,0],[6,6]]},
+ {name:"Level 8",title:"Follow The Yellow Brick Road",stars:1,size:7,colors:["yellow"],given:{yellow:[[0,0],[6,6]]},
   walls:[[2,4],[3,1],[3,4],[4,3],[5,6],[6,3]],hint:"",
   rows:{yellow:[2,4,4,4,4,3,6]}},
- {name:"Level 9",title:"Green Thumb",size:5,colors:["blue","yellow","green"],given:{blue:[[3,0],[3,4]],yellow:[[4,1],[4,3]]},hint:"'?' indicates one or more blocks for that color.",
+ {name:"Level 9",title:"Green Thumb",stars:1,size:5,colors:["blue","yellow","green"],given:{blue:[[3,0],[3,4]],yellow:[[4,1],[4,3]]},hint:"'?' indicates one or more blocks for that color.",
   rows:{blue:[null,null,null,2,null],yellow:[null,null,null,null,2],green:[Q,2,2,2,null]}},
- {name:"Level 10",title:"Meet Me In The Middle",size:5,colors:["red","blue","yellow","black"],given:{red:[[0,0],[4,4]],yellow:[[0,2]],black:[[2,2]]},hint:"Where all three colors cross, the path turns black.",
+ {name:"Level 10",title:"Meet Me In The Middle",stars:1,size:5,colors:["red","blue","yellow","black"],given:{red:[[0,0],[4,4]],yellow:[[0,2]],black:[[2,2]]},hint:"Where all three colors cross, the path turns black.",
   rows:{red:[1,1,2,2,1],blue:[1,1,2,null,1],yellow:[1,1,null,2,1],black:[null,null,1,1,null]}},
- {name:"Level 11",title:"Skewer",size:5,colors:["red","blue","yellow","purple","orange","green"],given:{purple:[[1,1]],orange:[[1,3]]},hint:"",
+ {name:"Level 11",title:"Skewer",stars:1,size:5,colors:["red","blue","yellow","purple","orange","green"],given:{purple:[[1,1]],orange:[[1,3]]},hint:"",
   rows:{red:[null,3,null,null,null],blue:[1,null,1,1,null],yellow:[1,null,1,1,null],purple:[null,1,null,null,null],orange:[null,1,null,null,null],green:[null,null,null,1,1]}},
- {name:"Level 12",title:"Plug",size:6,colors:["red","blue","purple"],given:{red:[[4,5]]},walls:[[2,1],[4,1]],hint:"",
+ {name:"Level 12",title:"Plug",stars:1,size:6,colors:["red","blue","purple"],given:{red:[[4,5]]},walls:[[2,1],[4,1]],hint:"",
   rows:{red:[null,null,1,null,1,null],blue:[null,5,1,null,1,5],purple:[null,null,3,1,3,null]}},
- {name:"Level 13",title:"Common Ground",size:5,colors:["red","blue","purple"],given:{blue:[[2,0]]},hint:"",
+ {name:"Level 13",title:"Common Ground",stars:1,size:5,colors:["red","blue","purple"],given:{blue:[[2,0]]},hint:"",
   rows:{red:[2,1,1,1,2],blue:[1,3,1,1,2],purple:[null,null,null,null,1]}},
- {name:"Level 14",title:"Intertwine",size:7,colors:["red","blue","yellow","purple","orange","green"],given:{red:[[0,6]]},walls:[[1,0],[5,0]],hint:"",
+ {name:"Level 14",title:"Intertwine",stars:2,size:7,colors:["red","blue","yellow","purple","orange","green"],given:{red:[[0,6]]},walls:[[1,0],[5,0]],hint:"",
   rows:{red:[4,null,null,4,null,null,null],blue:[null,null,4,1,null,Q,null],yellow:[null,5,1,1,5,null,null],purple:[null,null,1,null,null,null,null],orange:[null,1,null,null,null,null,null],green:[null,null,null,null,1,null,null]}},
- {name:"Level 15",title:"Portal",size:7,colors:["red","blue","purple"],given:{blue:[[0,6],[2,0],[2,1],[6,6]]},hint:"",
+ {name:"Level 15",title:"Portal",stars:2,size:7,colors:["red","blue","purple"],given:{blue:[[0,6],[2,0],[2,1],[6,6]]},hint:"",
   rows:{red:[3,1,3,1,3,1,3],blue:[3,1,3,1,3,1,3],purple:[1,1,1,null,1,1,1]}},
- {name:"Level 16",title:"Country Road",size:8,colors:["blue"],given:{blue:[[0,0],[1,2],[5,2],[7,7]]},walls:[[0,4],[1,4],[2,4],[3,2],[3,6],[4,0],[4,4],[5,4],[5,7],[6,1],[6,4],[6,7],[7,4]],hint:"",
+ {name:"Level 16",title:"Country Road",stars:1,size:8,colors:["blue"],given:{blue:[[0,0],[1,2],[5,2],[7,7]]},walls:[[0,4],[1,4],[2,4],[3,2],[3,6],[4,0],[4,4],[5,4],[5,7],[6,1],[6,4],[6,7],[7,4]],hint:"",
   rows:{blue:[6,3,5,6,4,5,5,7]}},
- {name:"Level 17",title:"Squiggly Worm",size:6,colors:["red"],given:{red:[[0,0],[2,2],[4,0]]},walls:[[5,2]],hint:"",
+ {name:"Level 17",title:"Squiggly Worm",stars:2,size:6,colors:["red"],given:{red:[[0,0],[2,2],[4,0]]},walls:[[5,2]],hint:"",
   rows:{red:[2,1,2,3,3,2]}},
- {name:"Level 18",title:"Radiator",size:7,colors:["red","yellow","orange"],given:{orange:[[0,6],[1,3],[5,4],[6,1]]},walls:[[0,4],[6,3]],hint:"",
+ {name:"Level 18",title:"Radiator",stars:3,size:7,colors:["red","yellow","orange"],given:{orange:[[0,6],[1,3],[5,4],[6,1]]},walls:[[0,4],[6,3]],hint:"",
   rows:{red:[4,2,3,3,3,3,null],yellow:[1,4,4,4,4,3,5],orange:[1,1,null,null,null,1,1]}},
- {name:"Level 19",title:"Ladder",size:5,colors:["blue","yellow","green"],given:{blue:[[0,1]]},walls:[[0,0],[0,3],[1,0],[1,3],[2,0],[2,3],[3,0],[3,3],[4,0],[4,3]],hint:"Linking the blocks with the correct colors is part of the puzzle! Think carefully!",
+ {name:"Level 19",title:"Ladder",stars:3,size:5,colors:["blue","yellow","green"],given:{blue:[[0,1]]},walls:[[0,0],[0,3],[1,0],[1,3],[2,0],[2,3],[3,0],[3,3],[4,0],[4,3]],hint:"Linking the blocks with the correct colors is part of the puzzle! Think carefully!",
   rows:{blue:[1,null,null,null,1],yellow:[1,null,null,null,1],green:[null,2,2,2,null]}},
- {name:"Level 20",title:"It's Complicated...",size:7,colors:["red","blue","yellow","purple","orange","green"],given:{red:[[0,4],[6,5]],yellow:[[0,1],[6,6]]},hint:"",
+ {name:"Level 20",title:"It's Complicated...",stars:2,size:7,colors:["red","blue","yellow","purple","orange","green"],given:{red:[[0,4],[6,5]],yellow:[[0,1],[6,6]]},hint:"",
   rows:{red:[1,1,1,null,1,null,1],blue:[null,3,1,null,1,3,null],yellow:[1,null,1,2,1,null,1],purple:[null,1,null,null,null,1,null],orange:[null,null,null,1,null,null,null],green:[null,1,null,3,null,1,null]}},
- {name:"Level 21",title:"Hub",size:7,colors:["red","blue","yellow","purple","orange","green","black"],given:{yellow:[[0,3]],black:[[3,4]]},walls:[[6,2]],hint:"",
+ {name:"Level 21",title:"Hub",stars:3,size:7,colors:["red","blue","yellow","purple","orange","green","black"],given:{yellow:[[0,3]],black:[[3,4]]},walls:[[6,2]],hint:"",
   rows:{red:[null,null,null,2,3,null,2],blue:[null,3,null,3,null,null,1],yellow:[1,null,null,null,null,2,null],purple:[null,null,null,null,1,null,null],orange:[null,null,null,null,1,2,null],green:[null,2,1,null,null,1,null],black:[null,null,null,1,null,null,null]}},
- {name:"Level 22",title:"Purple Heart",size:5,colors:["red","blue","purple"],given:{purple:[[2,1],[2,2],[3,1],[3,2]]},walls:[[1,0],[1,3],[4,0],[4,3]],lines:[[4,1,"r"]],hint:"",
+ {name:"Level 22",title:"Purple Heart",stars:3,size:5,colors:["red","blue","purple"],given:{purple:[[2,1],[2,2],[3,1],[3,2]]},walls:[[1,0],[1,3],[4,0],[4,3]],lines:[[4,1,"r"]],hint:"",
   rows:{red:[null,null,1,1,2],blue:[null,2,2,2,null],purple:[null,null,2,2,null]}},
- {name:"Level 23",title:"Brain Twister",size:5,colors:["red","blue","yellow","purple","orange","green"],given:{red:[[0,0]],yellow:[[0,1]]},hint:"",
+ {name:"Level 23",title:"Brain Twister",stars:4,size:5,colors:["red","blue","yellow","purple","orange","green"],given:{red:[[0,0]],yellow:[[0,1]]},hint:"",
   rows:{red:[1,1,null,null,1],blue:[1,null,null,null,1],yellow:[1,null,null,null,1],purple:[null,null,null,2,null],orange:[null,1,2,1,null],green:[null,1,1,null,null]}},
- {name:"Level 24",title:"Hissssssssss",size:9,colors:["blue","yellow","green"],given:{blue:[[0,2]],yellow:[[0,5]]},hint:"",
+ {name:"Level 24",title:"Hissssssssss",stars:1,size:9,colors:["blue","yellow","green"],given:{blue:[[0,2]],yellow:[[0,5]]},hint:"",
   rows:{blue:[2,null,3,1,5,null,4,1,9],yellow:[2,3,null,5,1,4,null,8,null],green:[null,1,1,null,null,1,1,null,null]}},
- {name:"Level 25",title:"Maze",size:9,colors:["blue"],given:{},lines:[[6,1,"r"],[5,1,"d"],[5,0,"r"],[6,0,"d"],[7,0,"d"],[7,2,"d"],[7,2,"r"],[5,2,"r"],[4,2,"d"],[4,1,"r"],[3,2,"d"],[3,3,"d"],[4,0,"r"],[3,0,"r"],[2,1,"r"],[2,0,"r"],[1,2,"d"],[1,0,"r"],[0,1,"d"],[0,2,"d"],[2,2,"r"],[2,3,"d"],[2,3,"r"],[1,3,"r"],[0,3,"r"],[4,3,"r"],[6,3,"d"],[5,3,"d"],[5,4,"d"],[6,4,"r"],[7,3,"r"],[7,4,"d"],[4,4,"d"],[1,4,"r"],[0,5,"d"],[0,6,"d"],[1,6,"r"],[1,7,"r"],[2,7,"r"],[2,7,"d"],[2,6,"d"],[2,5,"r"],[1,5,"r"],[3,8,"d"],[4,7,"d"],[5,7,"r"],[6,7,"r"],[6,7,"d"],[6,1,"d"],[7,1,"d"],[3,7,"d"],[4,6,"d"],[4,5,"r"],[3,5,"r"],[2,4,"r"],[3,4,"r"],[6,5,"d"],[5,6,"d"],[6,6,"d"],[7,5,"r"],[8,5,"r"],[7,8,"d"],[7,7,"d"]],hint:"",
+ {name:"Level 25",title:"Maze",stars:1,size:9,colors:["blue"],given:{},lines:[[6,1,"r"],[5,1,"d"],[5,0,"r"],[6,0,"d"],[7,0,"d"],[7,2,"d"],[7,2,"r"],[5,2,"r"],[4,2,"d"],[4,1,"r"],[3,2,"d"],[3,3,"d"],[4,0,"r"],[3,0,"r"],[2,1,"r"],[2,0,"r"],[1,2,"d"],[1,0,"r"],[0,1,"d"],[0,2,"d"],[2,2,"r"],[2,3,"d"],[2,3,"r"],[1,3,"r"],[0,3,"r"],[4,3,"r"],[6,3,"d"],[5,3,"d"],[5,4,"d"],[6,4,"r"],[7,3,"r"],[7,4,"d"],[4,4,"d"],[1,4,"r"],[0,5,"d"],[0,6,"d"],[1,6,"r"],[1,7,"r"],[2,7,"r"],[2,7,"d"],[2,6,"d"],[2,5,"r"],[1,5,"r"],[3,8,"d"],[4,7,"d"],[5,7,"r"],[6,7,"r"],[6,7,"d"],[6,1,"d"],[7,1,"d"],[3,7,"d"],[4,6,"d"],[4,5,"r"],[3,5,"r"],[2,4,"r"],[3,4,"r"],[6,5,"d"],[5,6,"d"],[6,6,"d"],[7,5,"r"],[8,5,"r"],[7,8,"d"],[7,7,"d"]],hint:"",
   rows:{blue:[5,2,2,7,4,3,2,6,3]}},
 ];
 var SOLS={"The Red Thin Line":"...../...../rrrrr/...../.....","Bracket":"...../....r/#...r/rrrrr/.....","Door":"rrrrr/r...r/....r/r...r/rrrrr","Dual Paths":"#...b/bbbbb/rr#rr/.rrr./.....","Intersection":"..b../..b../rrprr/..b../..b..","Merging":"rrpbb/..p../..p../bbp#./.#rrr","Links":"..rrr/..r../bbpb./b.rpr/bb#b.","Follow The Yellow Brick Road":"yy...../.y.yyy./yy.y#y./y#yy#y./y.y#yy./y.y.y.#/yyy#yyy","Green Thumb":".ggg./.g.g./.g.g./bg.gb/.y.y.","Meet Me In The Middle":"r.y.b/r.y.b/rrkbb/yykrr/y.b.r","Skewer":".b.y./rpror/.b.y./.bgy./..g..","Plug":"....../bbbbb./b#pppr/..p.../b#pppr/bbbbb.","Common Ground":"..brr/bbb.r/b...r/b...r/bbprr","Intertwine":"...rrrr/#yyoyyy/.ybpbbb/.ybrrrr/.ygyyyy/#.bbbbb/.......","Portal":"rrrpbbb/r..p..b/bbbprrr/b.....r/bbbprrr/r..p..b/rrrpbbb","Country Road":"bbb.#bbb/..b.#b.b/bbb.#b.b/bb#bbb#b/#b.b#.bb/bbbb#.b#/b#bb#bb#/bbbb#bbb","Squiggly Worm":"rr..../.r..../.rr.../rrr.../rrr.../rr#...","Radiator":"yrrr#ro/yryoyry/yryryry/yryryry/yryryry/yryrory/yoy#yyy","Ladder":"#by#./#gg#./#gg#./#gg#./#yb#.","It's Complicated...":".y..r../bgbbpr./.y..br./.ygggoy/..b..ry/..bbbpg/.....ry","Hub":"...y.../bbbgg../....g../.bbbkrr/rprro../ygyoo../.b#rr..","Purple Heart":"...../#bb#./rppbb/rppbb/#rr#.","Brain Twister":"ryb../rog../oog../opp../ybr..","Hissssssssss":"..bbyy.../.yygy..../bgbb...../byyyyy.../bbbbby.../.yyygy.../bgbbb..../byyyyyyyy/bbbbbbbbb","Maze":"....bbbbb/....b...b/....b...b/.bbbb.bbb/.b....bbb/.bb.....b/..b.....b/bbb...bbb/......bbb"};
@@ -241,6 +242,9 @@ var $=function(id){return document.getElementById(id)};
 
 var checkLabel="",checkTimer=null,checksLeft=5,hintLabel="",hintTimer=null;
 var hintMsg="",hintKeep=false,hintBusy=false;
+var starTimer=null;
+document.addEventListener("click",function(e){var st=$("stars");if(!st)return;clearTimeout(starTimer);
+  if(st.contains(e.target)&&!st.hidden){st.classList.add("tip");starTimer=setTimeout(function(){st.classList.remove("tip")},1800)}else st.classList.remove("tip")});
 function load(i,fresh){
   $("nextslot").textContent="";checkLabel="";checksLeft=5;clearTimeout(checkTimer);hintLabel="";clearTimeout(hintTimer);hintMsg="";hintKeep=false;
   cur=i;var L=LEVELS[i];solved=false;if(typeof disarmClear==="function")disarmClear();
@@ -251,7 +255,7 @@ function load(i,fresh){
   pick=L.colors[0];
   $("hint").textContent=L.hint;$("hint").hidden=!L.hint;$("hint").classList.toggle("redhint",!!L.hint);$("msg").textContent="";$("win").textContent="";
   $("lvl").textContent=(i+1)+(L.title?" - "+L.title:"");
-  var stEl=$("stars"),sn=L.stars|0;stEl.hidden=!sn;stEl.innerHTML=sn?"<b>"+"\u2605".repeat(sn)+"</b>"+"\u2605".repeat(5-sn):"";stEl.setAttribute("aria-label","Difficulty "+sn+" of 5");
+  var stEl=$("stars"),sn=L.stars|0;stEl.hidden=!sn;stEl.innerHTML=sn?"<b>"+"\u2605".repeat(sn)+"</b>"+"\u2605".repeat(5-sn):"";stEl.setAttribute("aria-label","Difficulty "+sn+" of 5");stEl.title="Difficulty";stEl.classList.remove("tip");
   $("title").hidden=true;$("menu").hidden=true;$("game").hidden=false;
   // Revisiting a solved level shows the player's saved solution (it is only used if it still solves the level).
   var sv=(!fresh&&doneSet[i])?sols[i]:null;
