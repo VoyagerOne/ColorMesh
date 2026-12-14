@@ -28,6 +28,8 @@ h1 span{background:linear-gradient(90deg,var(--red),var(--purple),var(--blue));-
 .lv{position:relative;aspect-ratio:1;font:inherit;font-family:Rajdhani,Sora,system-ui,sans-serif;font-size:1.9rem;font-weight:700;border:2px solid var(--line);background:var(--panel);color:var(--ink);border-radius:8px;cursor:pointer;padding:0}
 .lv{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
 .lv .n{line-height:1}
+.lv{padding-bottom:14px}
+.lv .ls{position:absolute;left:0;right:0;bottom:5px;text-align:center;font-size:.62rem;letter-spacing:0;line-height:1;color:#d9dde3;font-family:system-ui,sans-serif;font-weight:400}.lv .ls b{color:#f5a623;font-weight:400}
 .lv .t{font-family:Sora,system-ui,sans-serif;font-size:.72rem;font-weight:600;line-height:1.2;padding:0 8px;text-align:center;opacity:.75}
 .lv:hover{background:var(--ink);color:var(--bg)}
 .devnote{margin:18px 0 0;font-size:.85rem;color:var(--muted)}
@@ -361,6 +363,8 @@ try{if(!localStorage.getItem("colormesh-ladder19")){
 function saveSols(){try{localStorage.setItem("colormesh-sols-v1",JSON.stringify(sols))}catch(e){}}
 function saveDone(){try{localStorage.setItem("colormesh-done-v2",JSON.stringify(doneSet))}catch(e){}}
 // Developer shortcut: triple-click the title (or add #dev to the address) to unlock every level. Repeat to turn it off.
+// Set to false to bring back the unlock-as-you-go progression.
+var UNLOCK_ALL=true;
 var ALLOW_DEV=false;
 var dev=false;
 if(ALLOW_DEV){
@@ -375,10 +379,11 @@ function showMenu(){
   $("devnote").hidden=!dev;
   var w=$("levels");w.innerHTML="";
   LEVELS.forEach(function(L,i){
-    var open=dev||i===0||doneSet[i-1]||doneSet[i-2]||doneSet[i]; // solving a level opens the next two
+    var open=UNLOCK_ALL||dev||i===0||doneSet[i-1]||doneSet[i-2]||doneSet[i]; // solving a level opens the next two
     var b=document.createElement("button");b.className="lv"+(doneSet[i]?" done":"")+(open?"":" locked");
     var n=document.createElement("span");n.className="n";n.textContent=i+1;b.appendChild(n);
     if(L.title&&open){var t=document.createElement("span");t.className="t";t.textContent=L.title;b.appendChild(t);}
+    if(L.stars){var sr=document.createElement("span");sr.className="ls";sr.innerHTML="<b>"+"\u2605".repeat(L.stars)+"</b>"+"\u2605".repeat(5-L.stars);b.appendChild(sr)}
     b.setAttribute("aria-label",L.name+(L.title&&open?", "+L.title:"")+(doneSet[i]?", solved":open?"":", locked. Solve an earlier level to unlock"));
     if(open)b.onclick=function(){load(i)};else b.disabled=true;
     w.appendChild(b);
