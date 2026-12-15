@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>ColorMesh</title>
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;800&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet">
 <style>
@@ -56,6 +56,7 @@ h1 span{background:linear-gradient(90deg,var(--red),var(--purple),var(--blue));-
 .cell.wd::after{bottom:-2.5px;left:-1px;right:-1px;height:5px}
 @keyframes lkf{0%{box-shadow:inset 0 0 0 3px #f5a623}100%{box-shadow:inset 0 0 0 3px rgba(245,166,35,0)}}
 .hint{background:none;border:0;padding:2px 0;font-size:.9rem;line-height:1.45;margin-bottom:14px}
+html,body,button,.cell{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .board{display:grid;gap:0;width:100%;user-select:none;touch-action:none;position:relative}
 .cell.t{border-top:1px solid var(--grid)}
 .cell.l{border-left:1px solid var(--grid)}
@@ -92,6 +93,8 @@ h1 span{background:linear-gradient(90deg,var(--red),var(--purple),var(--blue));-
 .chkbtn.bad{background:#c62a3a;border-color:#c62a3a;color:#fff;font-weight:700}
 .tailbox .mixkey{order:1}
 .hintbtn:disabled,.chkbtn:disabled{opacity:.45;cursor:default}
+.cell.chkbad{outline:3px solid #c62a3a;outline-offset:-3px;background-image:linear-gradient(rgba(198,42,58,.28),rgba(198,42,58,.28));animation:cb .5s ease-in-out 3}
+@keyframes cb{50%{outline-color:transparent}}
 .cell.hintpulse{outline:3px solid #f5a623;outline-offset:-3px;animation:hp 1s ease-in-out 3}
 @keyframes hp{50%{background:rgba(245,166,35,.4)}}
 .trow .clr.arm{background:#c62a3a;border-color:#c62a3a;color:#fff;font-weight:700}
@@ -235,7 +238,7 @@ var LEVELS=[
   rows:{blue:[5,2,2,7,4,3,2,6,3]}},
  {name:"Level 26",title:"Weave",stars:5,size:7,colors:["red","blue","yellow","purple","orange","green"],given:{red:[[6,1]]},hint:"",
   rows:{red:[1,1,1,null,null,1,1],blue:[1,null,null,1,null,null,4],yellow:[1,null,null,null,1,1,null],purple:[null,null,null,1,Q,1,1],orange:[null,1,1,Q,null,null,null],green:[null,1,1,null,null,null,null]}},
- {name:"Level 27",title:"Knot",stars:4,size:7,colors:["red","blue","yellow","purple","black"],given:{blue:[[4,6]],yellow:[[5,0]]},hint:"",
+ {name:"Level 27",title:"Knot",stars:5,size:7,colors:["red","blue","yellow","purple","black"],given:{blue:[[4,6]],yellow:[[5,0]]},hint:"",
   rows:{red:[null,null,1,null,null,2,1],blue:[null,null,null,null,1,2,2],yellow:[1,1,2,2,4,2,null],purple:[null,null,null,1,1,1,2],black:[null,null,null,1,null,null,null]}},
  {name:"Level 28",title:"Stitch",stars:3,size:7,colors:["blue","yellow","green"],given:{yellow:[[0,5]],green:[[1,1],[1,3],[1,5],[3,1],[3,3],[3,5],[5,1],[5,3],[5,5]]},walls:[[4,0]],hint:"",
   rows:{blue:[3,3,1,4,1,3,3],yellow:[1,1,3,null,3,1,1],green:[null,3,null,3,null,3,null]}},
@@ -245,8 +248,10 @@ var LEVELS=[
   rows:{red:[null,4,1,2,null,3,null],blue:[1,null,2,1,null,2,1],yellow:[1,null,1,null,3,null,null],purple:[null,1,null,null,null,1,null],orange:[null,1,null,1,1,null,null],green:[null,null,null,null,1,null,null]}},
  {name:"Level 31",title:"Maze II",stars:3,size:9,colors:["blue","yellow","green"],given:{blue:[[8,0]]},lines:[[7,1,"d"],[6,0,"r"],[6,0,"d"],[8,0,"r"],[7,2,"r"],[8,2,"r"],[6,2,"d"],[6,1,"r"],[5,1,"r"],[4,0,"r"],[3,1,"d"],[2,1,"d"],[2,2,"d"],[4,2,"r"],[4,1,"r"],[5,2,"r"],[5,3,"d"],[6,3,"r"],[7,3,"r"],[7,4,"d"],[7,5,"d"],[7,6,"d"],[7,6,"r"],[6,6,"r"],[5,6,"r"],[4,6,"d"],[5,5,"r"],[6,5,"r"],[6,5,"d"],[6,4,"r"],[5,4,"r"],[4,4,"d"],[4,7,"r"],[3,7,"d"],[3,6,"d"],[3,5,"d"],[3,4,"r"],[4,3,"r"],[3,3,"r"],[2,2,"r"],[1,1,"d"],[2,0,"r"],[1,2,"r"],[1,1,"r"],[0,1,"d"],[0,3,"d"],[0,4,"d"],[0,4,"r"],[2,5,"d"],[2,3,"r"],[1,4,"d"],[1,5,"d"],[1,5,"r"],[0,6,"d"],[1,6,"r"],[2,6,"d"],[2,7,"d"],[1,7,"d"],[1,7,"r"],[7,7,"d"],[6,7,"r"],[4,8,"d"],[7,7,"r"]],hint:"",
   rows:{blue:[3,3,1,1,1,2,1,2,1],yellow:[5,2,6,1,5,3,3,2,6],green:[1,null,null,3,null,null,null,null,null]}},
+ {name:"Level 32",title:"Junction",stars:3,size:5,colors:["red","blue","yellow","purple","orange","black"],given:{red:[[1,4],[3,0]],blue:[[1,0],[2,4]],yellow:[[2,0],[3,4]]},hint:"",
+  rows:{red:[null,2,null,1,null],blue:[null,1,1,null,null],yellow:[null,null,1,3,null],purple:[null,2,null,null,null],orange:[null,null,1,1,null],black:[null,null,2,null,null]}},
 ];
-var SOLS={"The Red Thin Line":"...../...../rrrrr/...../.....","Bracket":"...../....r/#...r/rrrrr/.....","Door":"rrrrr/r...r/....r/r...r/rrrrr","Dual Paths":"#...b/bbbbb/rr#rr/.rrr./.....","Intersection":"..b../..b../rrprr/..b../..b..","Merging":"rrpbb/..p../..p../bbp#./.#rrr","Links":"..rrr/..r../bbpb./b.rpr/bb#b.","Follow The Yellow Brick Road":"yy...../.y.yyy./yy.y#y./y#yy#y./y.y#yy./y.y.y.#/yyy#yyy","Green Thumb":".ggg./.g.g./.g.g./bg.gb/.y.y.","Meet Me In The Middle":"r.y.b/r.y.b/rrkbb/yykrr/y.b.r","Skewer":".b.y./rpror/.b.y./.bgy./..g..","Plug":"....../bbbbb./b#pppr/..p.../b#pppr/bbbbb.","Common Ground":"..brr/bbb.r/b...r/b...r/bbprr","Intertwine":"...rrrr/#yyoyyy/.ybpbbb/.ybrrrr/.ygyyyy/#.bbbbb/.......","Portal":"rrrpbbb/r..p..b/bbbprrr/b.....r/bbbprrr/r..p..b/rrrpbbb","Country Road":"bbb.#bbb/..b.#b.b/bbb.#b.b/bb#bbb#b/#b.b#.bb/bbbb#.b#/b#bb#bb#/bbbb#bbb","Squiggly Worm":"rr..../.r..../.rr.../rrr.../rrr.../rr#...","Radiator":"yrrr#ro/yryoyry/yryryry/yryryry/yryryry/yryrory/yoy#yyy","Ladder":"#b.y#/#ggg#/#ggg#/#ggg#/#y.b#","It's Complicated...":".y..r../bgbbpr./.y..br./.ygggoy/..b..ry/..bbbpg/.....ry","Hub":"...y.../bbbgg../....g../.bbbkrr/rprro../ygyoo../.b#rr..","Purple Heart":"...../#bb#./rppbb/rppbb/#rr#.","Brain Twister":"ryb../rog../oog../opp../ybr..","Hissssssssss":"..bbyy.../.yygy..../bgbb...../byyyyy.../bbbbby.../.yyygy.../bgbbb..../byyyyyyyy/bbbbbbbbb","Maze":"....bbbbb/....b...b/....b...b/.bbbb.bbb/.b....bbb/.bb.....b/..b.....b/bbb...bbb/......bbb","Weave":"ryb..../rog..../rog..../oopb.../y.pp.../y.pr.../.rpbbbb","Knot":"....y../....y../....yyr/...yykp/yyyy.pb/yybbrpr/..bbppr","Stitch":".bbb.y./bgygbgb/by.y.y./bgbgbgb/#y.y.yb/bgbgygb/.y.bbb.","Table":"#####/#####/bppr#/pppp#/rbrb#","Subway Map":"..y.b../.rorprr/.ry.bb./.ror.b./..yoygy/rrrpbb./...b...","Maze II":"yyyyybbbg/y..bbb..y/y..byyyyy/gggby..../b.y.yyyy./bby....yy/.byy....y/bb.y....y/b..yyyyyy"};
+var SOLS={"The Red Thin Line":"...../...../rrrrr/...../.....","Bracket":"...../....r/#...r/rrrrr/.....","Door":"rrrrr/r...r/....r/r...r/rrrrr","Dual Paths":"#...b/bbbbb/rr#rr/.rrr./.....","Intersection":"..b../..b../rrprr/..b../..b..","Merging":"rrpbb/..p../..p../bbp#./.#rrr","Links":"..rrr/..r../bbpb./b.rpr/bb#b.","Follow The Yellow Brick Road":"yy...../.y.yyy./yy.y#y./y#yy#y./y.y#yy./y.y.y.#/yyy#yyy","Green Thumb":".ggg./.g.g./.g.g./bg.gb/.y.y.","Meet Me In The Middle":"r.y.b/r.y.b/rrkbb/yykrr/y.b.r","Skewer":".b.y./rpror/.b.y./.bgy./..g..","Plug":"....../bbbbb./b#pppr/..p.../b#pppr/bbbbb.","Common Ground":"..brr/bbb.r/b...r/b...r/bbprr","Intertwine":"...rrrr/#yyoyyy/.ybpbbb/.ybrrrr/.ygyyyy/#.bbbbb/.......","Portal":"rrrpbbb/r..p..b/bbbprrr/b.....r/bbbprrr/r..p..b/rrrpbbb","Country Road":"bbb.#bbb/..b.#b.b/bbb.#b.b/bb#bbb#b/#b.b#.bb/bbbb#.b#/b#bb#bb#/bbbb#bbb","Squiggly Worm":"rr..../.r..../.rr.../rrr.../rrr.../rr#...","Radiator":"yrrr#ro/yryoyry/yryryry/yryryry/yryryry/yryrory/yoy#yyy","Ladder":"#b.y#/#ggg#/#ggg#/#ggg#/#y.b#","It's Complicated...":".y..r../bgbbpr./.y..br./.ygggoy/..b..ry/..bbbpg/.....ry","Hub":"...y.../bbbgg../....g../.bbbkrr/rprro../ygyoo../.b#rr..","Purple Heart":"...../#bb#./rppbb/rppbb/#rr#.","Brain Twister":"ryb../rog../oog../opp../ybr..","Hissssssssss":"..bbyy.../.yygy..../bgbb...../byyyyy.../bbbbby.../.yyygy.../bgbbb..../byyyyyyyy/bbbbbbbbb","Maze":"....bbbbb/....b...b/....b...b/.bbbb.bbb/.b....bbb/.bb.....b/..b.....b/bbb...bbb/......bbb","Weave":"ryb..../rog..../rog..../oopb.../y.pp.../y.pr.../.rpbbbb","Knot":"....y../....y../....yyr/...yykp/yyyy.pb/yybbrpr/..bbppr","Stitch":".bbb.y./bgygbgb/by.y.y./bgbgbgb/#y.y.yb/bgbgygb/.y.bbb.","Table":"#####/#####/bppr#/pppp#/rbrb#","Subway Map":"..y.b../.rorprr/.ry.bb./.ror.b./..yoygy/rrrpbb./...b...","Maze II":"yyyyybbbg/y..bbb..y/y..byyyyy/gggby..../b.y.yyyy./bby....yy/.byy....y/bb.y....y/b..yyyyyy","Junction":"...../bpprr/yokkb/royyy/....."};
 // (SOLS holds each level's single solution, one string per level, for the Hint button. Rebuild it whenever a level changes.)
 // Primary colors draw paths. Mixed colors mark blocks where paths cross, and count toward every path they contain.
 var MIX={purple:["red","blue"],green:["blue","yellow"],orange:["red","yellow"],black:["red","blue","yellow"]};
@@ -256,6 +261,10 @@ var $=function(id){return document.getElementById(id)};
 
 var checkLabel="",checkTimer=null,checksLeft=5,hintLabel="",hintTimer=null;
 var hintMsg="",hintKeep=false,hintBusy=false;
+// iPhone Safari zooms in on a double tap; swallow the second tap's default so the page never zooms.
+var lastTouchEnd=0;
+document.addEventListener("touchend",function(e){var n=Date.now();if(n-lastTouchEnd<350&&e.cancelable)e.preventDefault();lastTouchEnd=n},{passive:false});
+document.addEventListener("gesturestart",function(e){e.preventDefault()});
 var starTimer=null;
 document.addEventListener("click",function(e){var st=$("stars");if(!st)return;clearTimeout(starTimer);
   if(st.contains(e.target)&&!st.hidden){st.classList.add("tip");starTimer=setTimeout(function(){st.classList.remove("tip")},1800)}else st.classList.remove("tip")});
@@ -437,7 +446,7 @@ function solutionFor(i,cb){
 // Could the connections drawn so far still be part of a valid path for every primary color?
 // A valid path runs through all of that color's blocks in the solution, one unbroken line from one edge of the grid to another.
 // Unfinished connections are fine; only ones that can never work are wrong.
-function linksPossible(sol){
+function linksPossible(sol,keysIn){
   var S=sol.length,D=[[1,0],[-1,0],[0,1],[0,-1]];
   return PRIMS.every(function(col){
     if(LEVELS[cur].colors.indexOf(col)<0)return true;
@@ -445,7 +454,7 @@ function linksPossible(sol){
     for(var r=0;r<S;r++)for(var c=0;c<S;c++){var v=sol[r][c];if(v&&v!=="wall"&&mem(v).indexOf(col)>=0){idx[r+","+c]=cells.length;cells.push([r,c])}}
     var links={};  // cell index -> linked cell indexes
     var good=true;
-    Object.keys(lk).forEach(function(key){
+    (keysIn||Object.keys(lk)).forEach(function(key){
       var p=key.split("|");if(p[0]!==col)return;
       var a=idx[p[1]],b=idx[p[2]];
       if(a===undefined||b===undefined){good=false;return}
@@ -476,6 +485,22 @@ function linksPossible(sol){
     return false;
   });
 }
+// Finds the squares to highlight for a bad check: every wrong block, or the ends of the links that cannot be part of any valid path.
+function badBlockCells(sol){var o=[];for(var r=0;r<grid.length;r++)for(var c=0;c<grid.length;c++){var v=grid[r][c];if(v&&v!=="wall"&&v!==sol[r][c])o.push([r,c])}return o}
+function badLinkCells(sol){
+  var keys=Object.keys(lk).sort(function(a,b){return (lkAge[a]||0)-(lkAge[b]||0)}),bad=[],ok=[];
+  keys.forEach(function(k){if(!linksPossible(sol,[k]))bad.push(k);else ok.push(k)});
+  var acc=[];
+  ok.forEach(function(k){if(linksPossible(sol,acc.concat([k])))acc.push(k);else bad.push(k)});
+  var cells={},out=[];
+  bad.forEach(function(k){var p=k.split("|");[p[1],p[2]].forEach(function(x){if(!cells[x]){cells[x]=1;out.push(x.split(",").map(Number))}})});
+  return out;
+}
+function flashBad(cells,at){
+  var S=grid.length,els=$("board").querySelectorAll(".cell"),used=[];
+  cells.forEach(function(q){var el=els[q[0]*S+q[1]];if(el){el.classList.add("chkbad");used.push(el)}});
+  setTimeout(function(){used.forEach(function(el){el.classList.remove("chkbad")})},1500);
+}
 function useCheck(){
   if(checksLeft<=0||solved||checkLabel)return;
   var at=cur;
@@ -485,9 +510,13 @@ function useCheck(){
     if(!sol)checkLabel="N/A";
     else{
       for(var r=0;r<grid.length&&ok;r++)for(var c=0;c<grid.length;c++){var v=grid[r][c];if(v&&v!=="wall"&&v!==sol[r][c]){ok=false;break}}
-      checkLabel=!ok?"Bad Blocks":linksPossible(sol)?"Good":"Bad Links";checksLeft--;
+      var show=null;
+      if(!ok){checkLabel="Bad Blocks";show=badBlockCells(sol)}
+      else if(linksPossible(sol))checkLabel="Good";
+      else{checkLabel="Bad Links";show=badLinkCells(sol)}
+      checksLeft--;
     }
-    clearTimeout(checkTimer);drawTray();
+    clearTimeout(checkTimer);drawTray();if(show&&show.length)flashBad(show,at);
     checkTimer=setTimeout(function(){checkLabel="";if(cur===at)drawTray()},1500);
   });
 }
