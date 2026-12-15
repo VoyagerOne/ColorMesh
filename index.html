@@ -45,6 +45,8 @@ h1 span{background:linear-gradient(90deg,var(--red),var(--purple),var(--blue));-
 .lvl{font-weight:800;font-size:1.15rem}
 #nextslot button{font:inherit;font-size:.95rem;font-weight:600;padding:8px 14px;border:0;background:var(--ink);color:var(--bg);border-radius:8px;cursor:pointer;white-space:nowrap}
 .lvlrow .lvl{font-weight:400}
+.prog{margin:2px 0 14px}.prog .pt{font-size:.85rem;margin-bottom:6px;color:var(--ink)}.prog .pt b{font-weight:700}
+.prog .pbar{height:8px;border-radius:4px;background:#d9dde3;overflow:hidden}.prog .pbar i{display:block;height:100%;width:0;background:#1f9d55;border-radius:4px;transition:width .4s}
 .stars.tip::after{content:"Difficulty";position:absolute;right:0;top:calc(100% + 6px);background:var(--ink);color:var(--bg);font-size:.8rem;padding:4px 8px;border-radius:6px;white-space:nowrap;z-index:20}
 .lvlrow{display:flex;align-items:center;gap:10px;margin:-2px 0 12px}
 .stars{position:relative;cursor:pointer;margin-left:auto;font-size:1.2rem;letter-spacing:0;flex:none;line-height:1;color:#d9dde3;white-space:nowrap}.stars b{color:#f5a623;font-weight:400}
@@ -146,6 +148,7 @@ html,body,button,.cell{touch-action:manipulation;-webkit-tap-highlight-color:tra
 <li>Every puzzle has one unique solution. There is no guess work.</li>
 </ul>
 </div>
+<div class="prog" id="prog"><div class="pt" id="progt"></div><div class="pbar"><i id="progf"></i></div></div>
 <div class="levels" id="levels"></div>
 <div class="devnote" id="devnote" hidden>
 <p>Developer mode: all levels unlocked. Triple-click the title to turn off.</p>
@@ -388,6 +391,9 @@ $("title").addEventListener("click",function(e){if(ALLOW_DEV&&e.detail===3)setDe
 function showMenu(){
   $("title").hidden=false;$("game").hidden=true;$("editor").hidden=true;$("menu").hidden=false;
   $("devnote").hidden=!dev;
+  var nDone=0;LEVELS.forEach(function(_,k){if(doneSet[k])nDone++});
+  $("progt").innerHTML="<b>"+nDone+"</b> of "+LEVELS.length+" solved"+(nDone===LEVELS.length?" \u2013 all done!":"");
+  $("progf").style.width=(LEVELS.length?100*nDone/LEVELS.length:0)+"%";
   var w=$("levels");w.innerHTML="";
   LEVELS.forEach(function(L,i){
     var open=UNLOCK_ALL||dev||i===0||doneSet[i-1]||doneSet[i-2]||doneSet[i]; // solving a level opens the next two
