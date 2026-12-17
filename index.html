@@ -88,6 +88,11 @@ html,body,button,.cell{touch-action:manipulation;-webkit-tap-highlight-color:tra
 .mixkey i{display:inline-block;width:20px;height:20px;border-radius:5px;border:1px solid rgba(0,0,0,.25)}
 .trow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;width:100%}
 .trow .clr{margin-left:auto;padding:8px 12px}
+.trow.top{flex-wrap:nowrap;gap:7px}
+.trow.top .sw{width:40px;height:40px;flex:0 0 auto}
+.trow.top .clr{padding:8px 9px;flex:0 0 auto}
+.sw.rub{display:inline-flex;align-items:center;justify-content:center}
+@media(max-width:345px){.trow.top{gap:5px}.trow.top .sw{width:36px;height:36px}}
 .tailbox{align-self:stretch;margin-top:6px;padding-top:12px;border-top:1px solid var(--muted);display:flex;flex-direction:row;gap:12px;align-items:flex-start}
 .tailbtns{margin-left:auto;display:flex;flex-direction:column;gap:8px;align-items:flex-end;order:2;flex:none}
 .tailbtns .act{margin-left:0;padding:8px 12px;min-width:92px;white-space:nowrap}
@@ -424,7 +429,7 @@ $("back").onclick=function(){if(testing){testing=false;LEVELS.pop();openEditor()
 function drawTray(){
   // First line: red, blue, yellow, the X and Clear (pushed to the right). Second line: the mixed colors (and black).
   var L=LEVELS[cur],t=$("tray");t.innerHTML="";t.className="tray rows"+(L.colors.length>4?" many":"");
-  var r1=document.createElement("div"),r2=document.createElement("div");r1.className=r2.className="trow";
+  var r1=document.createElement("div"),r2=document.createElement("div");r1.className="trow top";r2.className="trow";
   L.colors.forEach(function(c){
     var b=document.createElement("button");b.className="sw"+(c==="black"?" bk":"");b.style.background=HEX[c];
     b.setAttribute("aria-label",c+" block");b.setAttribute("aria-pressed",c===pick);
@@ -433,6 +438,10 @@ function drawTray(){
   var x=document.createElement("button");x.className="sw er";x.textContent="\u00d7";
   x.setAttribute("aria-label","X mark: note an empty square");x.setAttribute("aria-pressed",pick==="x");
   x.onclick=function(){pick="x";drawTray()};r1.appendChild(x);
+  var eb=document.createElement("button");eb.className="sw er rub";
+  eb.innerHTML='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M4.5 15.5 14 6a2 2 0 0 1 2.8 0l3.2 3.2a2 2 0 0 1 0 2.8L12 20H8l-3.5-3.5a1.4 1.4 0 0 1 0-1z"/><path d="M9 11l6 6"/><path d="M12 20h8"/></svg>';
+  eb.setAttribute("aria-label","Eraser: remove a block or X mark");eb.setAttribute("aria-pressed",pick==="eraser");
+  eb.onclick=function(){pick="eraser";drawTray()};r1.appendChild(eb);
   var cb=document.createElement("button");cb.className="act clr";cb.id="clear";cb.textContent=clearTimer?"Confirm?":"Clear";if(clearTimer)cb.classList.add("arm");cb.onclick=clearClick;r1.appendChild(cb);
   var hb=document.createElement("button");hb.className="act hintbtn";hb.id="hintbtn";
   hb.textContent=hintLabel||"Hint";hb.onclick=useHint;
@@ -851,6 +860,17 @@ function clearClick(){
 // mode: "toggle" (a tap), "paint" (dragging adds the color) or "erase" (dragging removes it).
 function applyCell(r,c,mode){
   if(solved||locked[r][c])return false;
+  if(pick==="eraser"){
+    // the eraser removes a block (and its links) or an X mark, whatever it is
+    if(grid[r][c]==="wall")return false;
+    if(grid[r][c]){
+      var had1=grid[r][c];grid[r][c]=null;marks[r][c]=false;
+      PRIMS.forEach(function(col){delete st[col+r+","+c];unlinkCell(col,[r,c])});
+      placeSound(null);drawBoard();check();return true;
+    }
+    if(marks[r][c]){marks[r][c]=false;drawBoard();return true}
+    return false;
+  }
   if(pick==="x"){
     // X marks are the player's own notes on empty squares; they never count toward the solution.
     if(grid[r][c]){
@@ -891,7 +911,7 @@ function denied(r,c){
 }
 // A single tapped block joins a path on its own only when there is exactly one block it could join (no guessing between two).
 function autoLink(r,c){
-  if(solved||pick==="x"||pick==="black")return; // a black block sits where all three paths cross, so it never guesses its links
+  if(solved||pick==="x"||pick==="eraser"||pick==="black")return; // a black block sits where all three paths cross, so it never guesses its links
   var added=false,linkedTo={};
   mem(pick).forEach(function(col){
     if(PRIMS.indexOf(col)<0||mem(grid[r][c]).indexOf(col)<0)return;
@@ -931,6 +951,26 @@ function lineTarget(rc,x,y,boardId,sel){
   var both=mem(sel).filter(function(col){return PRIMS.indexOf(col)>=0&&mem(a).indexOf(col)>=0&&mem(b).indexOf(col)>=0});
   return both.length?{A:rc,B:nb,both:both}:null;
 }
+// The eraser: a tap near the edge of a block, on a link that leaves it, clears that link (every color) and keeps both blocks.
+function eraseLinkAt(rc,x,y){
+  var s=grid.length,el=$("board").children[rc[0]*(s+1)+rc[1]];if(!el||!grid[rc[0]][rc[1]])return false;
+  var rect=el.getBoundingClientRect(),fx=(x-rect.left)/rect.width,fy=(y-rect.top)/rect.height,T=0.3,cand=[];
+  if(fx<T)cand.push([fx,0,-1]);if(fx>1-T)cand.push([1-fx,0,1]);
+  if(fy<T)cand.push([fy,-1,0]);if(fy>1-T)cand.push([1-fy,1,0]);
+  cand.sort(function(a,b){return a[0]-b[0]});
+  for(var i=0;i<cand.length;i++){
+    var nb=[rc[0]+cand[i][1],rc[1]+cand[i][2]];
+    if(nb[0]<0||nb[1]<0||nb[0]>=s||nb[1]>=s)continue;
+    var have=PRIMS.filter(function(col){return lkHas(col,rc,nb)});
+    if(!have.length)continue;
+    have.forEach(function(col){delete lk[lkKey(col,rc,nb)]});
+    drawBoard();check();
+    var kids=$("board").children;
+    [rc,nb].forEach(function(p){var e2=kids[p[0]*(s+1)+p[1]];if(e2){e2.classList.remove("lkflash");void e2.offsetWidth;e2.classList.add("lkflash")}});
+    return true;
+  }
+  return false;
+}
 function toggleLine(t){
   var have=t.both.filter(function(col){return lkHas(col,t.A,t.B)});
   if(have.length===t.both.length)have.forEach(function(col){delete lk[lkKey(col,t.A,t.B)]});
@@ -955,6 +995,11 @@ function cellFromPoint(x,y){
     e.preventDefault();
     try{b.setPointerCapture(e.pointerId)}catch(x){}
     var had=grid[rc[0]][rc[1]];
+    if(pick==="eraser"){
+      if(!solved&&eraseLinkAt(rc,e.clientX,e.clientY)){drag={id:e.pointerId,stop:true};return}
+      drag={id:e.pointerId,x:e.clientX,y:e.clientY,last:rc[0]+","+rc[1],mode:"paint",xt:true};
+      applyCell(rc[0],rc[1],"toggle");return;
+    }
     if(pick==="x"){
       var on=!had&&marks[rc[0]][rc[1]];
       drag={id:e.pointerId,x:e.clientX,y:e.clientY,last:rc[0]+","+rc[1],mode:(on&&!locked[rc[0]][rc[1]])?"erase":"paint",xt:true};
@@ -986,7 +1031,7 @@ function cellFromPoint(x,y){
     var r=k.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;return Math.abs(x-cx)+Math.abs(y-cy);
   };
   b.addEventListener("pointermove",function(e){
-    if(!drag||e.pointerId!==drag.id||solved)return;
+    if(!drag||e.pointerId!==drag.id||solved||drag.stop)return;
     var f=b.firstChild;if(!f)return;
     var w=f.getBoundingClientRect().width;
     // phones deliver several touch points per event; walk through all of them so no block is skipped
@@ -1023,7 +1068,8 @@ function cellFromPoint(x,y){
   });
   var end=function(e){if(drag&&e.pointerId===drag.id){try{b.releasePointerCapture(e.pointerId)}catch(x){}
     // lifting after a plain tap on a block of your color erases it
-    if(e.type==="pointerup"&&!drag.xt&&!drag.moved&&!solved&&drag.edge){toggleLine(drag.edge)}
+    if(drag.stop){}
+    else if(e.type==="pointerup"&&!drag.xt&&!drag.moved&&!solved&&drag.edge){toggleLine(drag.edge)}
     else if(e.type==="pointerup"&&!drag.xt&&!drag.moved&&!solved){if(drag.hold){applyCell(drag.from[0],drag.from[1],"toggle");if(!drag.own)autoLink(drag.from[0],drag.from[1])}else autoLink(drag.from[0],drag.from[1])}
     drag=null;updateWhy()}};
   b.addEventListener("pointerup",end);b.addEventListener("pointercancel",end);
