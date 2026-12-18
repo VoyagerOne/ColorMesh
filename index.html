@@ -51,13 +51,13 @@ h1 span{background:linear-gradient(90deg,var(--red),var(--purple),var(--blue));-
 .lvlrow{display:flex;align-items:center;gap:10px;margin:-2px 0 12px}
 .stars{position:relative;cursor:pointer;margin-left:auto;font-size:1.2rem;letter-spacing:0;flex:none;line-height:1;color:#d9dde3;white-space:nowrap}.stars b{color:#f5a623;font-weight:400}
 .lv:focus-visible,.sw:focus-visible,.cell:focus-visible,.act:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
-.hint.redhint{color:#c62a3a}
+.hint.redhint{color:var(--ink)}
 .cell.lkflash{animation:lkf .45s ease-out}
 .cell.wr::before,.cell.wd::after{content:"";position:absolute;background:var(--ink);z-index:6;pointer-events:none}
 .cell.wr::before{right:-2.5px;top:-1px;bottom:-1px;width:5px}
 .cell.wd::after{bottom:-2.5px;left:-1px;right:-1px;height:5px}
 @keyframes lkf{0%{box-shadow:inset 0 0 0 3px #f5a623}100%{box-shadow:inset 0 0 0 3px rgba(245,166,35,0)}}
-.hint{background:none;border:0;padding:2px 0;font-size:.9rem;line-height:1.45;margin-bottom:14px}
+.hint{white-space:pre-line;background:none;border:0;padding:2px 0;font-size:.9rem;line-height:1.45;margin-bottom:14px}
 html,body,button,.cell{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .board{display:grid;gap:0;width:100%;user-select:none;touch-action:none;position:relative}
 .cell.t{border-top:1px solid var(--grid)}
@@ -196,7 +196,7 @@ html,body,button,.cell{touch-action:manipulation;-webkit-tap-highlight-color:tra
 var Q="?";
 var LEVELS=[
  {name:"Level 1",title:"The Red Thin Line",stars:1,size:5,colors:["red"],given:{},
-  hint:"Tap to place blocks, then slide from one block to the next to connect them. The number to the right shows how many blocks to use.",
+  hint:"The numbers above the grid show how many blocks are in each column (any color).\nThe numbers to the right show how many blocks are in each row, and which color they are.",
   rows:{red:[null,null,5,null,null]}},
  {name:"Level 2",title:"Bracket",stars:1,size:5,colors:["red"],given:{},walls:[[2,0]],hint:"",
   rows:{red:[null,1,1,5,null]}},
@@ -265,8 +265,8 @@ var LEVELS=[
   rows:{blue:[Q,Q,Q,Q,Q,Q,Q,Q,1],yellow:[Q,Q,Q,Q,Q,Q,Q,Q,Q],green:[1,null,null,3,null,null,null,null,null]}},
  {name:"Level 32",title:"Junction",stars:3,size:5,colors:["red","blue","yellow","purple","orange","black"],given:{red:[[1,4],[3,0]],blue:[[1,0],[2,4]],yellow:[[2,0],[3,4]]},hint:"",
   rows:{red:[null,2,null,1,null],blue:[null,1,1,null,null],yellow:[null,null,1,3,null],purple:[null,2,null,null,null],orange:[null,null,1,1,null],black:[null,null,2,null,null]}},
- {name:"Level 33",title:"Hidden Paths",stars:1,size:5,colors:["red","blue","yellow","black"],given:{black:[[0,4],[2,2],[3,0]]},walls:[[1,0],[2,0]],lines:[[3,2,"r"],[2,1,"r"],[3,3,"r"]],hint:"",
-  rows:{red:[null,null,null,null,null],blue:[null,null,null,null,null],yellow:[null,null,null,null,null],black:[1,4,3,4,4]}},
+ {name:"Level 33",title:"Hidden Paths",stars:3,size:7,colors:["red","blue","yellow","black"],given:{black:[[2,4],[3,6],[6,0]]},lines:[[2,1,"r"],[3,2,"d"],[0,6,"d"],[4,4,"r"]],hint:"",colN:[3,7,4,4,4,5,3],
+  rows:{red:[null,null,null,null,null,null,null],blue:[null,null,null,null,null,null,null],yellow:[null,null,null,null,null,null,null],black:[6,4,5,5,4,4,2]}},
  {name:"Level 34",title:"River Crossings",stars:2,size:5,colors:["red","blue","purple"],given:{red:[[0,4],[4,0]]},walls:[[4,1]],lines:[[3,3,"r"],[2,3,"r"],[0,4,"d"]],hint:"",
   rows:{red:[3,4,4,4,3],blue:[null,1,null,null,1],purple:[1,null,1,1,null]}},
  {name:"Level 35",title:"Crossroads",stars:4,size:6,colors:["red","blue","yellow","green"],given:{red:[[1,1]],green:[[1,4]]},walls:[[3,2]],hint:"",
@@ -284,7 +284,7 @@ var LEVELS=[
  {name:"Level 41",title:"Switchyard",stars:4,size:6,colors:["red","blue","yellow","purple","orange","green"],given:{blue:[[5,0]],green:[[1,5]]},hint:"",
   rows:{red:[2,1,null,2,1,1],blue:[null,1,3,2,1,1],yellow:[3,null,1,null,1,null],purple:[null,null,1,null,null,null],orange:[null,null,null,1,1,null],green:[null,Q,null,null,null,null]}},
 ];
-var SOLS={"The Red Thin Line":"...../...../rrrrr/...../.....","Bracket":"...../....r/#...r/rrrrr/.....","Door":"rrrrr/r...r/....r/r...r/rrrrr","Dual Paths":"#...b/bbbbb/rr#rr/.rrr./.....","Intersection":"..b../..b../rrprr/..b../..b..","Merging":"rrpbb/..p../..p../bbp#./.#rrr","Links":"..rrr/..r../bbpb./b.rpr/bb#b.","Follow The Yellow Brick Road":"yy...../.y.yyy./yy.y#y./y#yy#y./y.y#yy./y.y.y.#/yyy#yyy","Green Thumb":".ggg./.g.g./.g.g./bg.gb/.y.y.","Meet Me In The Middle":"r.y.b/r.y.b/rrkbb/yykrr/y.b.r","Skewer":".b.y./rpror/.b.y./.bgy./..g..","Plug":"....../bbbbb./b#pppr/..p.../b#pppr/bbbbb.","Common Ground":"..brr/bbb.r/b...r/b...r/bbprr","Intertwine":"...rrrr/#yyoyyy/.ybpbbb/.ybrrrr/.ygyyyy/#.bbbbb/.......","Portal":"rrrpbbb/r..p..b/bbbprrr/b.....r/bbbprrr/r..p..b/rrrpbbb","Country Road":"bbb.#bbb/..b.#b.b/bbb.#b.b/bb#bbb#b/#b.b#.bb/bbbb#.b#/b#bb#bb#/bbbb#bbb","Squiggly Worm":"rr..../.r..../.rr.../rrr.../rrr.../rr#...","Radiator":"yrrr#ro/yryoyry/yryryry/yryryry/yryryry/yryrory/yoy#yyy","Ladder":"#b.y#/#ggg#/#ggg#/#ggg#/#y.b#","It's Complicated...":".y..r../bgbbpr./.y..br./.ygggoy/..b..ry/..bbbpg/.....ry","Hub":"...y.../bbbgg../....g../.bbbkrr/rprro../ygyoo../.b#rr..","Purple Heart":"...../#bb#./rppbb/rppbb/#rr#.","Brain Twister":"ryb../rog../oog../opp../ybr..","Hissssssssss":"..bbyy.../.yygy..../bgbb...../byyyyy.../bbbbby.../.yyygy.../bgbbb..../byyyyyyyy/bbbbbbbbb","Maze":"....bbbbb/....b...b/....b...b/.bbbb.bbb/.b....bbb/.bb.....b/..b.....b/bbb...bbb/......bbb","Weave":"ryb..../rog..../rog..../oopb.../y.pp.../y.pr.../.rpbbbb","Knot":"....y../....y../....yyr/...yykp/yyyy.pb/yybbrpr/..bbppr","Stitch":".bbb.y./bgygbgb/by.y.y./bgbgbgb/#y.y.yb/bgbgygb/.y.bbb.","Table":"#####/#####/bppr#/pppp#/rbrb#","Subway Map":"..y.b../.rorprr/.ry.bb./.ror.b./..yoygy/rrrpbb./...b...","Maze II":"yyyyybbbg/y..bbb..y/y..byyyyy/gggby..../b.y.yyyy./bby....yy/.byy....y/bb.y....y/b..yyyyyy","Junction":"...../bpprr/yokkb/royyy/.....","Hidden Paths":"....k/#kkkk/#kkk./kkkk./kkkk.","River Crossings":".rprr/rrbrr/rrprr/rrprr/r#brr","Crossroads":".r..yb/.r..gg/.r..gg/rr#yyb/r.bgbb/rrby..","River Crossings II":"..bb#r/rrpprr/rrbbrr/#rpprr/rrpprr/rrbbrr","Whirlpool":"yyyyyy/ybbbby/ybbbby/ybbbby/ybbbby/ybgyyy","Abstract Art":"yyyybbb/rrbgb.b/bpbyy.b/.rrropb/#bbbyp./bb.bgp./yyyyyrr","Over the wall":"bbbbbb./b.rr.b./pppppp./pppppp./pppppp./pppppp./b.rr.b.","Crossed Wires":"..rrr../..rbpb#/..rbrpr/bbrbygy/rprbybb/ybbby../yyyyy..","Switchyard":".rryyy/..rbgg/.bpbyb/bbrro./b..roy/b..r.."};
+var SOLS={"The Red Thin Line":"...../...../rrrrr/...../.....","Bracket":"...../....r/#...r/rrrrr/.....","Door":"rrrrr/r...r/....r/r...r/rrrrr","Dual Paths":"#...b/bbbbb/rr#rr/.rrr./.....","Intersection":"..b../..b../rrprr/..b../..b..","Merging":"rrpbb/..p../..p../bbp#./.#rrr","Links":"..rrr/..r../bbpb./b.rpr/bb#b.","Follow The Yellow Brick Road":"yy...../.y.yyy./yy.y#y./y#yy#y./y.y#yy./y.y.y.#/yyy#yyy","Green Thumb":".ggg./.g.g./.g.g./bg.gb/.y.y.","Meet Me In The Middle":"r.y.b/r.y.b/rrkbb/yykrr/y.b.r","Skewer":".b.y./rpror/.b.y./.bgy./..g..","Plug":"....../bbbbb./b#pppr/..p.../b#pppr/bbbbb.","Common Ground":"..brr/bbb.r/b...r/b...r/bbprr","Intertwine":"...rrrr/#yyoyyy/.ybpbbb/.ybrrrr/.ygyyyy/#.bbbbb/.......","Portal":"rrrpbbb/r..p..b/bbbprrr/b.....r/bbbprrr/r..p..b/rrrpbbb","Country Road":"bbb.#bbb/..b.#b.b/bbb.#b.b/bb#bbb#b/#b.b#.bb/bbbb#.b#/b#bb#bb#/bbbb#bbb","Squiggly Worm":"rr..../.r..../.rr.../rrr.../rrr.../rr#...","Radiator":"yrrr#ro/yryoyry/yryryry/yryryry/yryryry/yryrory/yoy#yyy","Ladder":"#b.y#/#ggg#/#ggg#/#ggg#/#y.b#","It's Complicated...":".y..r../bgbbpr./.y..br./.ygggoy/..b..ry/..bbbpg/.....ry","Hub":"...y.../bbbgg../....g../.bbbkrr/rprro../ygyoo../.b#rr..","Purple Heart":"...../#bb#./rppbb/rppbb/#rr#.","Brain Twister":"ryb../rog../oog../opp../ybr..","Hissssssssss":"..bbyy.../.yygy..../bgbb...../byyyyy.../bbbbby.../.yyygy.../bgbbb..../byyyyyyyy/bbbbbbbbb","Maze":"....bbbbb/....b...b/....b...b/.bbbb.bbb/.b....bbb/.bb.....b/..b.....b/bbb...bbb/......bbb","Weave":"ryb..../rog..../rog..../oopb.../y.pp.../y.pr.../.rpbbbb","Knot":"....y../....y../....yyr/...yykp/yyyy.pb/yybbrpr/..bbppr","Stitch":".bbb.y./bgygbgb/by.y.y./bgbgbgb/#y.y.yb/bgbgygb/.y.bbb.","Table":"#####/#####/bppr#/pppp#/rbrb#","Subway Map":"..y.b../.rorprr/.ry.bb./.ror.b./..yoygy/rrrpbb./...b...","Maze II":"yyyyybbbg/y..bbb..y/y..byyyyy/gggby..../b.y.yyyy./bby....yy/.byy....y/bb.y....y/b..yyyyyy","Junction":"...../bpprr/yokkb/royyy/.....","Hidden Paths":"kkkkkk./kk...kk/.kkkk.k/.kk.kkk/.kkk.k./.k.kkk./kk.....","River Crossings":".rprr/rrbrr/rrprr/rrprr/r#brr","Crossroads":".r..yb/.r..gg/.r..gg/rr#yyb/r.bgbb/rrby..","River Crossings II":"..bb#r/rrpprr/rrbbrr/#rpprr/rrpprr/rrbbrr","Whirlpool":"yyyyyy/ybbbby/ybbbby/ybbbby/ybbbby/ybgyyy","Abstract Art":"yyyybbb/rrbgb.b/bpbyy.b/.rrropb/#bbbyp./bb.bgp./yyyyyrr","Over the wall":"bbbbbb./b.rr.b./pppppp./pppppp./pppppp./pppppp./b.rr.b.","Crossed Wires":"..rrr../..rbpb#/..rbrpr/bbrbygy/rprbybb/ybbby../yyyyy..","Switchyard":".rryyy/..rbgg/.bpbyb/bbrro./b..roy/b..r.."};
 // (SOLS holds each level's single solution, one string per level, for the Hint button. Rebuild it whenever a level changes.)
 // Primary colors draw paths. Mixed colors mark blocks where paths cross, and count toward every path they contain.
 var MIX={purple:["red","blue"],green:["blue","yellow"],orange:["red","yellow"],black:["red","blue","yellow"]};
@@ -849,12 +849,13 @@ function drawBoard(){
 // Above each column: how many blocks it holds in the solution. The number is circled until the column has that many.
 function drawColHead(){
   var h=$("colhead"),L=LEVELS[cur],str=SOLS[L.title];h.innerHTML="";
-  if(!str){h.hidden=true;return}
+  if(!str&&!L.colN){h.hidden=true;return}
   h.hidden=false;h.style.setProperty("--cf",L.size>=6?"clamp(.75rem,3.6vw,1.15rem)":"");
-  var rows=str.split("/"),s=L.size;
+  var rows=str?str.split("/"):[],s=L.size;
   for(var c=0;c<s;c++){
     var want=0,have=0;
-    for(var r=0;r<s;r++){var ch=rows[r].charAt(c);if(ch&&ch!=="."&&ch!=="#")want++;var v=grid[r][c];if(v&&v!=="wall")have++}
+    for(var r=0;r<s;r++){if(!L.colN){var ch=rows[r].charAt(c);if(ch&&ch!=="."&&ch!=="#")want++}var v=grid[r][c];if(v&&v!=="wall")have++}
+    if(L.colN)want=L.colN[c];
     var d=document.createElement("div"),sp=document.createElement("span");sp.textContent=want;if(have===want)sp.className="done";
     d.appendChild(sp);h.appendChild(d);
   }
@@ -1241,13 +1242,15 @@ function edLevel(){
     }
     cols.forEach(function(col){var n=edCount(col,r);L.rows[col].push(n===0?null:(ed.q[col+r]?Q:n))});
   }
+  L.colN=[];
+  for(var c2=0;c2<S;c2++){var n2=0;for(var r2=0;r2<S;r2++){var v2=ed.grid[r2][c2];if(v2&&v2!=="wall")n2++}L.colN.push(n2)}
   return L;
 }
 function edCode(L){
   var g=L.colors.filter(function(c){return L.given[c].length}).map(function(c){return c+":["+L.given[c].map(function(p){return"["+p+"]"}).join(",")+"]"}).join(",");
   var rows=L.colors.map(function(c){return c+":["+L.rows[c].map(function(v){return v===null?"null":v===Q?"Q":v}).join(",")+"]"}).join(",");
   return '{name:"'+L.name+'",title:'+JSON.stringify(L.title||"")+',size:'+L.size+',colors:'+JSON.stringify(L.colors)+',given:{'+g+'}'+
-    (L.walls.length?',walls:['+L.walls.map(function(p){return"["+p+"]"}).join(",")+']':'')+(L.lines&&L.lines.length?',lines:['+L.lines.map(function(p){return'['+p[0]+','+p[1]+',"'+p[2]+'"]'}).join(",")+']':'')+',hint:"",\n  rows:{'+rows+'}},';
+    (L.walls.length?',walls:['+L.walls.map(function(p){return"["+p+"]"}).join(",")+']':'')+(L.lines&&L.lines.length?',lines:['+L.lines.map(function(p){return'['+p[0]+','+p[1]+',"'+p[2]+'"]'}).join(",")+']':'')+',hint:""'+(L.colN?',colN:['+L.colN.join(",")+']':'')+',\n  rows:{'+rows+'}},';
 }
 function edLocked(){return ed.grid.map(function(row,r){return row.map(function(v,c){return v==="wall"||(!!v&&ed.given[r][c])})})}
 function edStatus(){
@@ -1470,6 +1473,9 @@ function* edSolve(L,stopAt){
     return true;
   }
   var saved=grid,savedLines=curLines;curLines=linesMap(L);
+  // Column totals (L.colN, when a level has them) are one more clue: each column must hold exactly that many blocks.
+  var colN=L.colN||null,colCnt=[];for(var q0=0;q0<S;q0++)colCnt.push(0);
+  var hasB=function(v){return !!v&&v!=="wall"};
   function* dfs(r){
     if(found.length>=stopAt||aborted)return;
     if(r===S){
@@ -1484,8 +1490,15 @@ function* edSolve(L,stopAt){
       rows[r]=opts[r][i];
       if(r>=1&&!okRow(r-1,true))continue;
       if(r===S-1&&!okRow(r,false))continue;
+      if(colN){
+        var cbad=false;
+        for(var cc0=0;cc0<S;cc0++){var want=colN[cc0];if(typeof want!=="number")continue;var tt=colCnt[cc0]+(hasB(rows[r][cc0])?1:0);if(tt>want||tt+(S-1-r)<want){cbad=true;break}}
+        if(cbad)continue;
+      }
       if(!endsOk(r)||!connOk(r))continue;
+      if(colN)for(var cu=0;cu<S;cu++)if(hasB(rows[r][cu]))colCnt[cu]++;
       yield* dfs(r+1);
+      if(colN)for(var cd=0;cd<S;cd++)if(hasB(rows[r][cd]))colCnt[cd]--;
       if(found.length>=stopAt||aborted)return;
     }
   }
@@ -1517,7 +1530,7 @@ function edCheck(){
     grid=ed.grid;
     if(out.aborted)res.textContent="This puzzle is too open to check completely. Add more clues, givens or walls.";
     else if(out.found.length===0)res.textContent="No solution fits these clues.";
-    else if(!alt)res.textContent="Unique ✓  Exactly one solution, and it is yours.";
+    else if(!alt)res.textContent="Unique ✓  Exactly one solution, and it is yours (the column totals count as clues).";
     else if(out.found.length===1)res.textContent="Exactly one solution, but it is different from yours.";
     else res.textContent="Not unique: at least "+out.found.length+" solutions. Add a given block or a wall to narrow it down.";
     if(alt)edMini(alt);
