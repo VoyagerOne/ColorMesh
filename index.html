@@ -261,7 +261,7 @@ var LEVELS=[
   rows:{red:[null,null,1,null,2],blue:[null,null,1,null,2],purple:[null,null,2,4,null]}},
  {name:"Level 30",title:"Subway Map",stars:3,size:7,colors:["red","blue","yellow","purple","orange","green"],given:{purple:[[1,4],[5,3]],orange:[[1,2],[3,2],[4,3]],green:[[4,5]]},hint:"",
   rows:{red:[null,4,1,2,null,3,null],blue:[1,null,2,1,null,2,1],yellow:[1,null,1,null,3,null,null],purple:[null,1,null,null,null,1,null],orange:[null,1,null,1,1,null,null],green:[null,null,null,null,1,null,null]}},
- {name:"Level 31",title:"Maze II",stars:3,size:9,colors:["blue","yellow","green"],given:{blue:[[8,0]],yellow:[[0,4]],green:[[0,8]]},lines:[[7,1,"d"],[6,0,"r"],[6,0,"d"],[8,0,"r"],[7,2,"r"],[8,2,"r"],[6,2,"d"],[6,1,"r"],[5,1,"r"],[4,0,"r"],[3,1,"d"],[2,1,"d"],[2,2,"d"],[4,2,"r"],[4,1,"r"],[5,2,"r"],[5,3,"d"],[6,3,"r"],[7,3,"r"],[7,4,"d"],[7,5,"d"],[7,6,"d"],[7,6,"r"],[6,6,"r"],[5,6,"r"],[4,6,"d"],[5,5,"r"],[6,5,"r"],[6,5,"d"],[6,4,"r"],[5,4,"r"],[4,4,"d"],[4,7,"r"],[3,7,"d"],[3,6,"d"],[3,5,"d"],[3,4,"r"],[4,3,"r"],[3,3,"r"],[2,2,"r"],[1,1,"d"],[2,0,"r"],[1,2,"r"],[1,1,"r"],[0,1,"d"],[0,3,"d"],[0,4,"d"],[0,4,"r"],[2,5,"d"],[2,3,"r"],[1,4,"d"],[1,5,"d"],[1,5,"r"],[0,6,"d"],[1,6,"r"],[2,6,"d"],[2,7,"d"],[1,7,"d"],[1,7,"r"],[7,7,"d"],[6,7,"r"],[4,8,"d"],[7,7,"r"]],hint:"",
+ {name:"Level 31",title:"Maze II",stars:2,size:9,colors:["blue","yellow","green"],given:{blue:[[8,0]],yellow:[[0,4]],green:[[0,8]]},lines:[[7,1,"d"],[6,0,"r"],[6,0,"d"],[8,0,"r"],[7,2,"r"],[8,2,"r"],[6,2,"d"],[6,1,"r"],[5,1,"r"],[4,0,"r"],[3,1,"d"],[2,1,"d"],[2,2,"d"],[4,2,"r"],[4,1,"r"],[5,2,"r"],[5,3,"d"],[6,3,"r"],[7,3,"r"],[7,4,"d"],[7,5,"d"],[7,6,"d"],[7,6,"r"],[6,6,"r"],[5,6,"r"],[4,6,"d"],[5,5,"r"],[6,5,"r"],[6,5,"d"],[6,4,"r"],[5,4,"r"],[4,4,"d"],[4,7,"r"],[3,7,"d"],[3,6,"d"],[3,5,"d"],[3,4,"r"],[4,3,"r"],[3,3,"r"],[2,2,"r"],[1,1,"d"],[2,0,"r"],[1,2,"r"],[1,1,"r"],[0,1,"d"],[0,3,"d"],[0,4,"d"],[0,4,"r"],[2,5,"d"],[2,3,"r"],[1,4,"d"],[1,5,"d"],[1,5,"r"],[0,6,"d"],[1,6,"r"],[2,6,"d"],[2,7,"d"],[1,7,"d"],[1,7,"r"],[7,7,"d"],[6,7,"r"],[4,8,"d"],[7,7,"r"]],hint:"",
   rows:{blue:[Q,Q,Q,Q,Q,Q,Q,Q,1],yellow:[Q,Q,Q,Q,Q,Q,Q,Q,Q],green:[1,null,null,3,null,null,null,null,null]}},
  {name:"Level 32",title:"Junction",stars:3,size:5,colors:["red","blue","yellow","purple","orange","black"],given:{red:[[1,4],[3,0]],blue:[[1,0],[2,4]],yellow:[[2,0],[3,4]]},hint:"",
   rows:{red:[null,2,null,1,null],blue:[null,1,1,null,null],yellow:[null,null,1,3,null],purple:[null,2,null,null,null],orange:[null,null,1,1,null],black:[null,null,2,null,null]}},
@@ -354,7 +354,7 @@ function blip(f0,f1,len,vol){
   // Some browsers start the audio engine suspended; wait until it is running so the first tap is not lost.
   if(a.state==="running")go();else{try{a.resume().then(go,go)}catch(e){go()}}
 }
-var PITCH={red:520,blue:620,yellow:740,purple:570,orange:660,green:700};
+var PITCH={red:520,blue:620,yellow:740,purple:570,orange:660,green:700,black:430};
 var lastBlip=0;
 function placeSound(color){
   if(muted)return;
@@ -1150,10 +1150,13 @@ function celebrate(){
       times.forEach(function(t,i){set.push(t[1]);var c=colorOf(set.slice());var kf={};kf[prop]=c;
         el.animate([kf,kf],{duration:1,delay:base+t[0]*step,fill:i===0?"both":"forwards"});});
     };
+    var mixes={};
     for(var kk in when){
       var gv=grid[Math.floor(kk/s)][kk%s],trk2=cellsEl[kk].querySelector(".trk");if(!trk2)continue;
       var cr=Math.floor(kk/s),cc=kk%s;
       var tl=mem(gv).filter(function(p){return tcol[p]&&tcol[p][kk]!==undefined}).map(function(p){return[tcol[p][kk],p]});
+      if(tl.length>1){var ts=tl.slice().sort(function(x,y){return x[0]-y[0]});
+        for(var mi=1;mi<ts.length;mi++){var mc=mixOf(ts.slice(0,mi+1).map(function(x){return x[1]}));(mixes[ts[mi][0]]=mixes[ts[mi][0]]||{})[mc]=1}}
       stage(trk2.querySelector(".nd"),"backgroundColor",tl.slice(),function(set){return HEX[mixOf(set)]});
       if(tl.length>1){var tmax=Math.max.apply(null,tl.map(function(x){return x[0]}));
         if(trk2.animate)trk2.animate([{transform:"scale(1)"},{transform:"scale(1.14)",offset:.4},{transform:"scale(1)"}],{duration:420,delay:base+tmax*step+300})}
@@ -1173,6 +1176,10 @@ function celebrate(){
     for(var k2 in when){var v2=grid[Math.floor(k2/s)][k2%s];if(v2&&v2!=="wall"){(beats[when[k2]]=beats[when[k2]]||{})[v2]=1}}
     Object.keys(beats).forEach(function(i){
       setTimeout(function(){if(muted)return;try{Object.keys(beats[i]).forEach(function(c){var f=PITCH[c]||580;blip(f*1.2,f,.14,.14)})}catch(e){}},base+i*step);
+    });
+    // A little rising chime whenever a path crosses another and the colors mix.
+    Object.keys(mixes).forEach(function(i){
+      setTimeout(function(){if(muted)return;try{Object.keys(mixes[i]).forEach(function(c){var f=(PITCH[c]||440)*1.5;blip(f,f*1.35,.12,.13);setTimeout(function(){blip(f*1.5,f*2,.2,.11)},70)})}catch(e){}},base+i*step+40);
     });
     setTimeout(playWin,growEnd-200);
     var w=$("win").firstChild;
