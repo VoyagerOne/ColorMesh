@@ -67,11 +67,14 @@ html,body,button,.cell{touch-action:manipulation;-webkit-tap-highlight-color:tra
 .trk i{position:absolute;display:block}
 .trk .nd{inset:20%;border-radius:32%}
 .trk.mx .nd{z-index:1}
-.trk .am.u{left:20%;right:20%;top:-1px;bottom:50%}
-.trk .am.d{left:20%;right:20%;top:50%;bottom:-1px}
-.trk .am.l{top:20%;bottom:20%;left:-1px;right:50%}
-.trk .am.r{top:20%;bottom:20%;left:50%;right:-1px}
-.trk .pg{z-index:2;left:38%;top:38%;width:24%;height:24%;border-radius:50%;background:rgba(255,255,255,.92);box-shadow:0 0 0 1px rgba(0,0,0,.12)}
+.trk .am{inset:-1px;-webkit-mask-size:100% 100%;mask-size:100% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}
+.trk.rail .nd{border-radius:50%}
+.trk.rail .nd.tp{border-radius:0}
+.trk.hasloco .nd{inset:14%}
+.trk .lc{z-index:2;left:22%;top:22%;width:56%;height:56%;filter:drop-shadow(0 0 1px rgba(0,0,0,.45))}
+.trk .nd.tp{inset:-1px;border-radius:0;box-shadow:none;-webkit-mask-size:100% 100%;mask-size:100% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}
+.trk.bkt{filter:drop-shadow(0 0 1px var(--blkring))}
+.trk .pg{z-index:2;left:34%;top:34%;width:32%;height:32%;box-sizing:border-box;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1.5px rgba(0,0,0,.45)}
 .confetti{position:absolute;inset:0;pointer-events:none;overflow:visible;z-index:5}
 .confetti i{position:absolute;left:50%;top:50%;width:9px;height:9px;border-radius:2px;opacity:0}
 .clue{font-family:Rajdhani,Sora,system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-weight:500;font-size:var(--cf,clamp(1rem,4.8vw,1.45rem))}
@@ -79,6 +82,9 @@ html,body,button,.cell{touch-action:manipulation;-webkit-tap-highlight-color:tra
 .clue.row{padding-left:8px;flex-direction:row;justify-content:flex-start;gap:6px;white-space:nowrap}
 .clue span{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;min-width:1.6em;height:1.6em;padding:0 .15em;border:2px solid currentColor;border-radius:999px;line-height:1}
 .clue span.done{border-color:transparent}
+.trains{position:absolute;left:0;top:0;width:0;height:0;overflow:visible;pointer-events:none;z-index:6}
+.train{position:absolute;left:0;top:0;opacity:0;filter:drop-shadow(0 2px 2px rgba(0,0,0,.35))}
+.puff{position:absolute;left:0;top:0;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;background:#fff;border:1px solid #9aa4b5;opacity:0}
 .colhead{display:grid;width:100%;margin-bottom:4px;color:var(--ink);font-family:Rajdhani,Sora,system-ui,sans-serif;font-weight:500;font-size:var(--cf,clamp(1rem,4.8vw,1.45rem))}
 .colhead[hidden]{display:none}
 .colhead div{display:flex;align-items:center;justify-content:center;min-width:0}
@@ -98,6 +104,7 @@ html,body,button,.cell{touch-action:manipulation;-webkit-tap-highlight-color:tra
 .trow .sw{width:40px;height:40px;flex:0 0 auto}
 .trow.top .clr{padding:8px 9px;flex:0 0 auto}
 .sw.rub{display:inline-flex;align-items:center;justify-content:center}
+.sw.rr,.tray .sw.rr{background:#fff;border:1.5px solid #9aa4b5;line-height:0;overflow:hidden}
 @media(max-width:345px){.trow{gap:5px}.trow .sw{width:36px;height:36px}}
 .tailbox{align-self:stretch;margin-top:6px;padding-top:12px;border-top:1px solid var(--muted);display:flex;flex-direction:row;gap:12px;align-items:flex-start}
 .tailbtns{margin-left:auto;display:flex;flex-direction:column;gap:8px;align-items:flex-end;order:2;flex:none}
@@ -289,8 +296,10 @@ var LEVELS=[
   rows:{red:[null,2,4,null,3,null,1],yellow:[4,1,1,3,1,5,null],orange:[null,1,1,1,null,1,null]}},
  {name:"Level 44",title:"Side Streets",stars:3,size:6,colors:["red","blue","yellow","purple","green"],given:{red:[[0,1]],yellow:[[1,5]]},hint:"",
   rows:{red:[2,2,1,1,1,null],blue:[1,1,null,Q,1,1],yellow:[null,2,1,1,2,1],purple:[null,null,2,null,null,null],green:[null,null,null,null,1,null]}},
+ {name:"Level 45",title:"Hooks",stars:1,size:5,colors:["red","blue","purple"],given:{red:[[4,2]],blue:[[0,2]],purple:[[2,1]]},hint:"",
+  rows:{red:[1,null,2,1,2],blue:[1,1,1,2,null],purple:[null,1,1,null,null]}},
 ];
-var SOLS={"The Red Thin Line":"...../...../rrrrr/...../.....","Bracket":"...../....r/#...r/rrrrr/.....","Door":"rrrrr/r...r/....r/r...r/rrrrr","Dual Paths":"#...b/bbbbb/rr#rr/.rrr./.....","Intersection":"..b../..b../rrprr/..b../..b..","Merging":"rrpbb/..p../..p../bbp#./.#rrr","Links":"..rrr/..r../bbpb./b.rpr/bb#b.","Follow The Yellow Brick Road":"yy...../.y.yyy./yy.y#y./y#yy#y./y.y#yy./y.y.y.#/yyy#yyy","Green Thumb":".ggg./.g.g./.g.g./bg.gb/.y.y.","Meet Me In The Middle":"r.y.b/r.y.b/rrkbb/yykrr/y.b.r","Skewer":".b.y./rpror/.b.y./.bgy./..g..","Plug":"....../bbbbb./b#pppr/..p.../b#pppr/bbbbb.","Common Ground":"..brr/bbb.r/b...r/b...r/bbprr","Intertwine":"...rrrr/#yyoyyy/.ybpbbb/.ybrrrr/.ygyyyy/#.bbbbb/.......","Portal":"rrrpbbb/r..p..b/bbbprrr/b.....r/bbbprrr/r..p..b/rrrpbbb","Country Road":"bbb.#bbb/..b.#b.b/bbb.#b.b/bb#bbb#b/#b.b#.bb/bbbb#.b#/b#bb#bb#/bbbb#bbb","Squiggly Worm":"rr..../.r..../.rr.../rrr.../rrr.../rr#...","Radiator":"yrrr#ro/yryoyry/yryryry/yryryry/yryryry/yryrory/yoy#yyy","Ladder":"#b.y#/#ggg#/#ggg#/#ggg#/#y.b#","It's Complicated...":".y..r../bgbbpr./.y..br./.ygggoy/..b..ry/..bbbpg/.....ry","Hub":"...y.../bbbgg../....g../.bbbkrr/rprro../ygyoo../.b#rr..","Purple Heart":"...../#bb#./rppbb/rppbb/#rr#.","Brain Twister":"ryb../rog../oog../opp../ybr..","Hissssssssss":"..bbyy.../.yygy..../bgbb...../byyyyy.../bbbbby.../.yyygy.../bgbbb..../byyyyyyyy/bbbbbbbbb","Maze":"....bbbbb/....b...b/....b...b/.bbbb.bbb/.b....bbb/.bb.....b/..b.....b/bbb...bbb/......bbb","Weave":"ryb..../rog..../rog..../oopb.../y.pp.../y.pr.../.rpbbbb","Knot":"....y../....y../....yyr/...yykp/yyyy.pb/yybbrpr/..bbppr","Stitch":".bbb.y./bgygbgb/by.y.y./bgbgbgb/#y.y.yb/bgbgygb/.y.bbb.","Table":"#####/#####/bppr#/pppp#/rbrb#","Subway Map":"..y.b../.rorprr/.ry.bb./.ror.b./..yoygy/rrrpbb./...b...","Maze II":"yyyyybbbg/y..bbb..y/y..byyyyy/gggby..../b.y.yyyy./bby....yy/.byy....y/bb.y....y/b..yyyyyy","Junction":"...../bpprr/yokkb/royyy/.....","Hidden Paths":"kkkkkk./kk...kk/.kkkk.k/.kk.kkk/.kkk.k./.k.kkk./kk.....","River Crossings":".rprr/rrbrr/rrprr/rrprr/r#brr","Crossroads":".r..yb/.r..gg/.r..gg/rr#yyb/r.bgbb/rrby..","River Crossings II":"..bb#r/rrpprr/rrbbrr/#rpprr/rrpprr/rrbbrr","Whirlpool":"yyyyyy/ybbbby/ybbbby/ybbbby/ybbbby/ybgyyy","Abstract Art":"yyyybbb/rrbgb.b/bpbyy.b/.rrropb/#bbbyp./bb.bgp./yyyyyrr","Over the wall":"bbbbbb./b.rr.b./pppppp./pppppp./pppppp./pppppp./b.rr.b.","Crossed Wires":"..rrr../..rbpb#/..rbrpr/bbrbygy/rprbybb/ybbby../yyyyy..","Switchyard":".rryyy/..rbgg/.bpbyb/bbrro./b..roy/b..r..","First Crossing":".br../bpr../brrr./bbbrr/..b..","Tangle Threads":"..yyyy./.ror.y./.ryrror/yoy..y./.rrr.y./yyyoyy./...r...","Side Streets":"brr.../brr.yy/ppr.y./rbb.y./rbgyy./.by..."};
+var SOLS={"The Red Thin Line":"...../...../rrrrr/...../.....","Bracket":"...../....r/#...r/rrrrr/.....","Door":"rrrrr/r...r/....r/r...r/rrrrr","Dual Paths":"#...b/bbbbb/rr#rr/.rrr./.....","Intersection":"..b../..b../rrprr/..b../..b..","Merging":"rrpbb/..p../..p../bbp#./.#rrr","Links":"..rrr/..r../bbpb./b.rpr/bb#b.","Follow The Yellow Brick Road":"yy...../.y.yyy./yy.y#y./y#yy#y./y.y#yy./y.y.y.#/yyy#yyy","Green Thumb":".ggg./.g.g./.g.g./bg.gb/.y.y.","Meet Me In The Middle":"r.y.b/r.y.b/rrkbb/yykrr/y.b.r","Skewer":".b.y./rpror/.b.y./.bgy./..g..","Plug":"....../bbbbb./b#pppr/..p.../b#pppr/bbbbb.","Common Ground":"..brr/bbb.r/b...r/b...r/bbprr","Intertwine":"...rrrr/#yyoyyy/.ybpbbb/.ybrrrr/.ygyyyy/#.bbbbb/.......","Portal":"rrrpbbb/r..p..b/bbbprrr/b.....r/bbbprrr/r..p..b/rrrpbbb","Country Road":"bbb.#bbb/..b.#b.b/bbb.#b.b/bb#bbb#b/#b.b#.bb/bbbb#.b#/b#bb#bb#/bbbb#bbb","Squiggly Worm":"rr..../.r..../.rr.../rrr.../rrr.../rr#...","Radiator":"yrrr#ro/yryoyry/yryryry/yryryry/yryryry/yryrory/yoy#yyy","Ladder":"#b.y#/#ggg#/#ggg#/#ggg#/#y.b#","It's Complicated...":".y..r../bgbbpr./.y..br./.ygggoy/..b..ry/..bbbpg/.....ry","Hub":"...y.../bbbgg../....g../.bbbkrr/rprro../ygyoo../.b#rr..","Purple Heart":"...../#bb#./rppbb/rppbb/#rr#.","Brain Twister":"ryb../rog../oog../opp../ybr..","Hissssssssss":"..bbyy.../.yygy..../bgbb...../byyyyy.../bbbbby.../.yyygy.../bgbbb..../byyyyyyyy/bbbbbbbbb","Maze":"....bbbbb/....b...b/....b...b/.bbbb.bbb/.b....bbb/.bb.....b/..b.....b/bbb...bbb/......bbb","Weave":"ryb..../rog..../rog..../oopb.../y.pp.../y.pr.../.rpbbbb","Knot":"....y../....y../....yyr/...yykp/yyyy.pb/yybbrpr/..bbppr","Stitch":".bbb.y./bgygbgb/by.y.y./bgbgbgb/#y.y.yb/bgbgygb/.y.bbb.","Table":"#####/#####/bppr#/pppp#/rbrb#","Subway Map":"..y.b../.rorprr/.ry.bb./.ror.b./..yoygy/rrrpbb./...b...","Maze II":"yyyyybbbg/y..bbb..y/y..byyyyy/gggby..../b.y.yyyy./bby....yy/.byy....y/bb.y....y/b..yyyyyy","Junction":"...../bpprr/yokkb/royyy/.....","Hidden Paths":"kkkkkk./kk...kk/.kkkk.k/.kk.kkk/.kkk.k./.k.kkk./kk.....","River Crossings":".rprr/rrbrr/rrprr/rrprr/r#brr","Crossroads":".r..yb/.r..gg/.r..gg/rr#yyb/r.bgbb/rrby..","River Crossings II":"..bb#r/rrpprr/rrbbrr/#rpprr/rrpprr/rrbbrr","Whirlpool":"yyyyyy/ybbbby/ybbbby/ybbbby/ybbbby/ybgyyy","Abstract Art":"yyyybbb/rrbgb.b/bpbyy.b/.rrropb/#bbbyp./bb.bgp./yyyyyrr","Over the wall":"bbbbbb./b.rr.b./pppppp./pppppp./pppppp./pppppp./b.rr.b.","Crossed Wires":"..rrr../..rbpb#/..rbrpr/bbrbygy/rprbybb/ybbby../yyyyy..","Switchyard":".rryyy/..rbgg/.bpbyb/bbrro./b..roy/b..r..","First Crossing":".br../bpr../brrr./bbbrr/..b..","Tangle Threads":"..yyyy./.ror.y./.ryrror/yoy..y./.rrr.y./yyyoyy./...r...","Side Streets":"brr.../brr.yy/ppr.y./rbb.y./rbgyy./.by...","Hooks":".rb../.pb../bprr./bb.r./..rr."};
 // (SOLS holds each level's single solution, one string per level, for the Hint button. Rebuild it whenever a level changes.)
 // Primary colors draw paths. Mixed colors mark blocks where paths cross, and count toward every path they contain.
 var MIX={purple:["red","blue"],green:["blue","yellow"],orange:["red","yellow"],black:["red","blue","yellow"]};
@@ -448,7 +457,8 @@ function drawTray(){
   var L=LEVELS[cur],t=$("tray");t.innerHTML="";t.className="tray rows"+(L.colors.length>4?" many":"");
   var r1=document.createElement("div"),r2=document.createElement("div");r1.className="trow top";r2.className="trow";
   L.colors.forEach(function(c){
-    var b=document.createElement("button");b.className="sw"+(c==="black"?" bk":"");b.style.background=HEX[c];
+    var b=document.createElement("button");b.className="sw rr";
+    b.innerHTML='<svg viewBox="0 0 40 40" width="100%" height="100%" aria-hidden="true" fill="none" stroke="'+HEX[c]+'"><path d="M13 4V36M27 4V36" stroke-width="3.6" stroke-linecap="round"/><path d="M7 9H33M7 16.3H33M7 23.7H33M7 31H33" stroke-width="3.4" stroke-linecap="round"/></svg>';
     b.setAttribute("aria-label",c+" block");b.setAttribute("aria-pressed",c===pick);
     b.onclick=function(){pick=c;drawTray()};(PRIMS.indexOf(c)>=0?r1:r2).appendChild(b);
   });
@@ -814,26 +824,96 @@ function buildLinksGeo(){
     });
   });
 }
+// Railroad track pieces, used as masks so each piece still takes (and animates) its path color.
+// A piece is half a cell: straight from one edge to the middle, or half of a curve where the path turns.
+var RAILS={};
+var railLine=function(d,w){return '<path d="'+d+'" fill="none" stroke="#000" stroke-width="'+w+'"/>'};
+function railBody(dir,turn){
+  var rot={u:0,r:90,d:180,l:270},body,rt;
+  if(!turn){body=railLine("M37 0V50M63 0V50",7)+railLine("M30 8H70M30 25H70M30 42H70",7);rt=rot[dir]}
+  else{
+    var half=railLine("M37 0V25A38 38 0 0 0 48.1 51.9M63 0V25A12 12 0 0 0 66.5 33.5",7)+railLine("M30 8H70M30 25H70M71.5 28.5L43.2 56.8",7);
+    var next={u:"r",r:"d",d:"l",l:"u"};
+    if(next[dir]===turn){body=half;rt=rot[dir]}                                   // the first half of this curve
+    else{body='<g transform="matrix(0,-1,-1,0,100,100)">'+half+'</g>';rt=rot[turn]} // its mirror image
+  }
+  return '<g transform="rotate('+rt+' 50 50)">'+body+'</g>';
+}
+function railUrl(inner){
+  var svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" preserveAspectRatio="none">'+inner+'</svg>';
+  return 'url("data:image/svg+xml,'+encodeURIComponent(svg)+'")';
+}
+function railMask(dir,turn){var key=dir+turn;return RAILS[key]||(RAILS[key]=railUrl(railBody(dir,turn)))}
+// The middle of a block's own track, in the block's color: a short length on its own, a buffer stop at the end
+// of a line, or the heart of a straight, corner, T or cross piece.
+function hubMask(dirs,bend){
+  var key="hub"+dirs.join("")+(bend?"c":"");if(RAILS[key])return RAILS[key];
+  var inner;
+  if(!dirs.length)inner=railLine("M37 14V86M63 14V86",7)+railLine("M29 22H71M29 41H71M29 59H71M29 78H71",7);
+  else{
+    inner=dirs.map(function(d,i){return railBody(d,bend?dirs[1-i]:"")}).join("");
+    inner='<clipPath id="h"><rect x="22" y="22" width="56" height="56"/></clipPath><g clip-path="url(#h)">'+inner+'</g>';
+    if(dirs.length===1)inner+='<g transform="rotate('+{u:0,r:90,d:180,l:270}[dirs[0]]+' 50 50)">'+railLine("M24 54H76",12)+'</g>';
+  }
+  return RAILS[key]=railUrl(inner);
+}
+// Given blocks where a path starts or ends carry a train. Worked out from the level's solution.
+var TRAINS={},TRAINCACHE={};
+function trainGivens(L){
+  var sol=SOLS[L.title];if(!sol||!L.given)return{};
+  if(TRAINCACHE[L.title]&&TRAINCACHE[L.title].sol===sol)return TRAINCACHE[L.title].ends;
+  var given={};Object.keys(L.given).forEach(function(c){(L.given[c]||[]).forEach(function(q){given[q.join()]=1})});
+  var rows=sol.split("/"),M={r:["red"],b:["blue"],y:["yellow"],p:["red","blue"],o:["red","yellow"],g:["blue","yellow"],k:["red","blue","yellow"]},out={};
+  PRIMS.forEach(function(col){
+    var cells=[];rows.forEach(function(row,r){for(var c=0;c<row.length;c++)if((M[row.charAt(c)]||[]).indexOf(col)>=0)cells.push([r,c])});
+    if(cells.length<2)return;
+    var path=hamPath(cells,true);if(!path)return;
+    // one given end: a train. Both ends given: the train leaves the first (in reading order) for a station at the other.
+    var ends=[path[0],path[path.length-1]].sort(function(x,y){return x[0]-y[0]||x[1]-y[1]}).map(function(q){return q.join()}).filter(function(k){return given[k]});
+    if(ends.length===1){if(!out[ends[0]])out[ends[0]]="train"}
+    else if(ends.length===2){
+      var a=ends[0],b=ends[1];
+      if(out[a]==="station"||out[b]==="train"){a=ends[1];b=ends[0]}
+      if(!out[a])out[a]="train";if(!out[b])out[b]="station";
+    }
+  });
+  TRAINCACHE[L.title]={sol:sol,ends:out};
+  return out;
+}
+// A locomotive seen head-on, so it does not give away which way the track leaves the station.
+var LOCO='<svg viewBox="0 0 24 24" width="100%" height="100%" aria-hidden="true"><rect x="9.5" y="1" width="5" height="4" rx="1" fill="#fff"/><path d="M5 7a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v10a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2z" fill="#fff"/><rect x="7.4" y="6.6" width="9.2" height="5" rx="1" fill="#1b2333"/><circle cx="12" cy="15.4" r="2" fill="#1b2333"/><path d="M8 19l-2.5 4M16 19l2.5 4M6.8 21.6h10.4" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg>';
+// The station (depot) at the far end of a path.
+var DEPOT='<svg viewBox="0 0 24 24" width="100%" height="100%" aria-hidden="true"><path d="M1.5 10L12 2l10.5 8v1.5h-21z" fill="#fff"/><path d="M4 11h16v10H4z" fill="#fff"/><circle cx="12" cy="8.2" r="2.1" fill="#1b2333"/><path d="M9.8 21v-6a2.2 2.2 0 0 1 4.4 0v6zM5.8 13.5h2.6v3.2H5.8zM15.6 13.5h2.6v3.2h-2.6z" fill="#1b2333"/><path d="M2 22h20" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg>';
 function track(r,c,v){
   var t=document.createElement("span"),m=mem(v),mixed=m.length>1;
   t.className="trk"+(mixed?" mx":"");
   var n=document.createElement("i");n.className="nd"+(v==="black"?" bk":"");n.style.background=HEX[v];t.appendChild(n);
-  var has={};
+  var arms=[];
   [["u",-1,0],["d",1,0],["l",0,-1],["r",0,1]].forEach(function(d){
     var rr=r+d[1],cc=c+d[2];
     if(rr<0||cc<0||rr>=grid.length||cc>=grid.length)return;
     var shared=links[r+","+c+">"+rr+","+cc];
     if(!shared||!shared.length)return;
-    var col=HEX[mixOf(shared)];
-    var a=document.createElement("i");a.className="am "+d[0];a.style.background=col;t.appendChild(a);has[d[0]]=1;
+    arms.push({d:d[0],cols:shared.slice().sort().join(),col:HEX[mixOf(shared)]});
   });
-  // A mixed block is a square the same width as the tracks running through it; only corners with no track attached stay rounded.
-  if(mixed){var R="32%";n.style.borderRadius=[(has.u||has.l)?0:R,(has.u||has.r)?0:R,(has.d||has.r)?0:R,(has.d||has.l)?0:R].join(" ")}
-  if(locked[r][c]){var g=document.createElement("i");g.className="pg";t.appendChild(g)}
+  // Two pieces of the same color at a right angle make one curve.
+  var vert={u:1,d:1},bend=arms.length===2&&arms[0].cols===arms[1].cols&&!!vert[arms[0].d]!==!!vert[arms[1].d];
+  arms.forEach(function(m2,i){
+    var a=document.createElement("i");a.className="am "+m2.d;a.style.background=m2.col;
+    var url=railMask(m2.d,bend?arms[1-i].d:"");a.style.webkitMaskImage=url;a.style.maskImage=url;
+    t.insertBefore(a,n);
+  });
+  if(arms.length)t.className+=" rail";
+  // Given trains and stations keep their solid badge; every other block is drawn as a piece of track.
+  if(!(locked[r][c]&&TRAINS[r+","+c])){
+    var hub=hubMask(arms.map(function(x){return x.d}),bend);n.className+=" tp";n.style.webkitMaskImage=hub;n.style.maskImage=hub;
+    if(v==="black")t.className+=" bkt";
+  }
+  if(locked[r][c]){var g=document.createElement("i");g.style.backgroundColor="";if(TRAINS[r+","+c]){g.className="lc";g.innerHTML=TRAINS[r+","+c]==="station"?DEPOT:LOCO;t.className+=" hasloco"}else{g.className="pg";g.style.backgroundColor=HEX[v]}t.appendChild(g)}
   return t;
 }
 function drawBoard(){
-  var L=LEVELS[cur],s=L.size,b=$("board");b.innerHTML="";buildLinks();
+  var L=LEVELS[cur],s=L.size,b=$("board");b.innerHTML="";buildLinks();TRAINS=trainGivens(L);
   b.style.gridTemplateColumns="repeat("+s+",minmax(0,1fr)) minmax(2.2em,max-content)";b.style.setProperty("--cf",s>=6?"clamp(.75rem,3.6vw,1.15rem)":"");
   for(var r=0;r<s;r++){
     for(var c=0;c<s;c++){
@@ -1130,6 +1210,56 @@ function pathOrder(col){
 }
 // A short, light buzz on phones that support it (the Effects switch turns it off too).
 function buzz(){try{if(fx&&navigator.vibrate)navigator.vibrate([30,60,30,60,90])}catch(e){}}
+// A little train (seen from above) drives each path in turn, and the line appears behind it.
+function runTrains(tcol,base,step){
+  var board=$("board"),s=LEVELS[cur].size,cells=board.querySelectorAll(".cell");
+  if(!cells.length||!board.animate)return;
+  var br=board.getBoundingClientRect(),size=cells[0].getBoundingClientRect().width;
+  var layer=document.createElement("div");layer.className="trains";board.appendChild(layer);
+  var end=0;
+  Object.keys(tcol).forEach(function(col){
+    var seq=Object.keys(tcol[col]).map(Number).sort(function(a,b){return tcol[col][a]-tcol[col][b]});
+    if(!seq.length)return;
+    var pts=seq.map(function(k){var r=cells[k].getBoundingClientRect();return[r.left-br.left-board.clientLeft+r.width/2,r.top-br.top-board.clientTop+r.height/2]});
+    if(pts.length<2)pts.push([pts[0][0]+1,pts[0][1]]);
+    var n=pts.length-1,ang=[],prev=null;
+    for(var i=0;i<n;i++){
+      var a=Math.atan2(pts[i+1][1]-pts[i][1],pts[i+1][0]-pts[i][0])*180/Math.PI;
+      if(prev!==null){while(a-prev>180)a-=360;while(a-prev<-180)a+=360}
+      ang.push(a);prev=a;
+    }
+    var start=base+tcol[col][seq[0]]*step,run=n*step;
+    // engine first, then two cars following it along the same track
+    [0,.78,1.5].forEach(function(lag,car){
+      var w=size*(car?.42:.6),h=size*(car?.36:.44),el=document.createElement("div");
+      el.className="train";el.style.width=w+"px";el.style.height=h+"px";el.style.margin=(-h/2)+"px 0 0 "+(-w/2)+"px";
+      el.innerHTML=car?
+        '<svg viewBox="0 0 30 26" width="100%" height="100%" preserveAspectRatio="none"><rect x="1.5" y="1.5" width="27" height="23" rx="6" fill="'+HEX[col]+'" stroke="#1b2333" stroke-width="3"/><rect x="8" y="8" width="14" height="10" rx="2" fill="#fff" opacity=".85"/></svg>':
+        '<svg viewBox="0 0 44 32" width="100%" height="100%" preserveAspectRatio="none"><path d="M6 2H30Q43 4 43 16Q43 28 30 30H6Q2 30 2 26V6Q2 2 6 2Z" fill="'+HEX[col]+'" stroke="#1b2333" stroke-width="3"/><rect x="7" y="8" width="11" height="16" rx="2" fill="#fff" opacity=".9"/><circle cx="27" cy="16" r="5" fill="#1b2333"/><circle cx="38" cy="16" r="2.6" fill="#fff"/></svg>';
+      layer.appendChild(el);
+      var kf=[];
+      for(var i=0;i<=n;i++){
+        var at="translate("+pts[i][0]+"px,"+pts[i][1]+"px) rotate(";
+        kf.push({offset:i/n,transform:at+ang[Math.max(0,i-1)]+"deg)"});
+        if(i>0&&i<n&&ang[i]!==ang[i-1])
+          kf.push({offset:(i+.28)/n,transform:"translate("+(pts[i][0]+(pts[i+1][0]-pts[i][0])*.28)+"px,"+(pts[i][1]+(pts[i+1][1]-pts[i][1])*.28)+"px) rotate("+ang[i]+"deg)"});
+      }
+      var d=start+lag*step;
+      el.animate(kf,{duration:run,delay:d,fill:"both",easing:"linear"});
+      el.animate([{opacity:0},{opacity:1,offset:.06},{opacity:1,offset:.9},{opacity:0}],{duration:run+step*1.6,delay:d,fill:"both"});
+      end=Math.max(end,d+run+step*1.6);
+    });
+    // puffs of steam left behind the engine
+    for(var j=0;j<=n;j+=2){
+      var puff=document.createElement("b");puff.className="puff";layer.appendChild(puff);
+      var x=pts[j][0],y=pts[j][1],t="translate("+x+"px,"+y+"px) ";
+      puff.animate([{transform:t+"scale(.4)",opacity:.9},{transform:"translate("+x+"px,"+(y-size*.45)+"px) scale(1.5)",opacity:0}],{duration:650,delay:start+j*step+90,fill:"forwards"});
+    }
+    // toot toot as it pulls out
+    setTimeout(function(){if(muted)return;try{blip(880,860,.12,.09);setTimeout(function(){blip(880,850,.22,.09)},170)}catch(e){}},Math.max(0,start-120));
+  });
+  setTimeout(function(){if(layer.parentNode)layer.parentNode.removeChild(layer)},end+200);
+}
 function celebrate(){
   try{
     if(!fx){playWin();return}
@@ -1139,14 +1269,17 @@ function celebrate(){
     PRIMS.forEach(function(col){
       if(L.colors.indexOf(col)<0&&!L.colors.some(function(c){return mem(c).indexOf(col)>=0}))return;
       var o=pathOrder(col);if(!o.length)return;
+      var t0=TRAINS[o[0].join()],t1=TRAINS[o[o.length-1].join()];
+      if((t1==="train"&&t0!=="train")||(t0==="station"&&t1!=="station"))o=o.slice().reverse();
       tcol[col]={};
       o.forEach(function(p,i){var k=p[0]*s+p[1];if(tcol[col][k]===undefined)tcol[col][k]=off+i;if(when[k]===undefined||off+i<when[k])when[k]=off+i});
       off+=o.length;
     });
     maxLen=Math.max(1,off);
-    var step=Math.max(60,Math.min(304,2800/maxLen)),base=400,growEnd=base+maxLen*step+608;
+    var step=Math.max(130,Math.min(320,4800/maxLen)),base=400,growEnd=base+maxLen*step+608;
     for(var k in when){
       var trk=cellsEl[k].querySelector(".trk");if(!trk||!trk.animate)continue;
+      if(trk.classList.contains("hasloco"))continue; // given trains and stations stay on the board
       trk.animate([{transform:"scale(.2)",opacity:0},{transform:"scale(1.18)",opacity:1,offset:.6},{transform:"scale(1)",opacity:1}],{duration:608,delay:base+when[k]*step,easing:"ease-out",fill:"backwards"});
     }
     // Where a later path crosses an earlier one, the block (and its connectors) change color when that path arrives: red then blue turns purple, a third path turns it black.
@@ -1163,7 +1296,8 @@ function celebrate(){
       var tl=mem(gv).filter(function(p){return tcol[p]&&tcol[p][kk]!==undefined}).map(function(p){return[tcol[p][kk],p]});
       if(tl.length>1){var ts=tl.slice().sort(function(x,y){return x[0]-y[0]});
         for(var mi=1;mi<ts.length;mi++){var mc=mixOf(ts.slice(0,mi+1).map(function(x){return x[1]}));(mixes[ts[mi][0]]=mixes[ts[mi][0]]||{})[mc]=1}}
-      stage(trk2.querySelector(".nd"),"backgroundColor",tl.slice(),function(set){return HEX[mixOf(set)]});
+      var kept=trk2.classList.contains("hasloco");
+      if(!kept)stage(trk2.querySelector(".nd"),"backgroundColor",tl.slice(),function(set){return HEX[mixOf(set)]});
       if(tl.length>1){var tmax=Math.max.apply(null,tl.map(function(x){return x[0]}));
         if(trk2.animate)trk2.animate([{transform:"scale(1)"},{transform:"scale(1.14)",offset:.4},{transform:"scale(1)"}],{duration:420,delay:base+tmax*step+300})}
       [["u",-1,0],["d",1,0],["l",0,-1],["r",0,1]].forEach(function(d){
@@ -1172,7 +1306,7 @@ function celebrate(){
         var at=[];cols.forEach(function(p){var ta=tcol[p]&&tcol[p][kk],tb=tcol[p]&&tcol[p][nr*s+nc];if(ta!==undefined&&tb!==undefined)at.push([Math.max(ta,tb),p])});
         if(!at.length)return;
         at.sort(function(x,y){return x[0]-y[0]});
-        if(at[0][0]>0&&arm.animate)arm.animate([{opacity:0},{opacity:0}],{duration:Math.max(1,base+at[0][0]*step)});
+        if((at[0][0]>0||kept)&&arm.animate)arm.animate([{opacity:0},{opacity:0}],{duration:Math.max(1,base+at[0][0]*step)});
         if(at.length>1)stage(arm,"backgroundColor",at.slice(),function(set){return HEX[mixOf(set)]});
         else if(arm.animate){var kf0={backgroundColor:HEX[at[0][1]]};arm.animate([kf0,kf0],{duration:1,delay:base+at[0][0]*step,fill:"both"})}
       });
@@ -1187,15 +1321,16 @@ function celebrate(){
     Object.keys(mixes).forEach(function(i){
       setTimeout(function(){if(muted)return;try{Object.keys(mixes[i]).forEach(function(c){var f=(PITCH[c]||440)*1.5;blip(f,f*1.35,.12,.13);setTimeout(function(){blip(f*1.5,f*2,.2,.11)},70)})}catch(e){}},base+i*step+40);
     });
+    try{runTrains(tcol,base,step)}catch(e){}
     setTimeout(playWin,growEnd-200);
     var w=$("win").firstChild;
     if(w&&w.animate)w.animate([{transform:"scale(.5)",opacity:0},{transform:"scale(1.15)",opacity:1,offset:.6},{transform:"scale(1)",opacity:1}],{duration:520,delay:growEnd-200,easing:"ease-out",fill:"backwards"});
     var box=document.createElement("div");box.className="confetti";$("board").appendChild(box);
     var pal=L.colors.map(function(c){return HEX[c]}),W=$("board").clientWidth,H=$("board").clientHeight;
     for(var i=0;i<34;i++){
-      var q=document.createElement("i");q.style.background=pal[i%pal.length];box.appendChild(q);
+      var q=document.createElement("i");q.style.background=pal[i%pal.length];q.style.opacity=0;box.appendChild(q);
       var ang=Math.random()*Math.PI*2,dist=W*(.35+Math.random()*.5),dx=Math.cos(ang)*dist,dy=Math.sin(ang)*dist*.8-H*.1;
-      q.animate([{transform:"translate(0,0) rotate(0deg)",opacity:1},{transform:"translate("+dx+"px,"+dy+"px) rotate("+(Math.random()*540-270)+"deg)",opacity:1,offset:.7},{transform:"translate("+dx*1.05+"px,"+(dy+H*.18)+"px) rotate("+(Math.random()*720-360)+"deg)",opacity:0}],{duration:900+Math.random()*500,delay:growEnd,easing:"cubic-bezier(.2,.7,.3,1)",fill:"both"});
+      q.animate([{transform:"translate(0,0) rotate(0deg)",opacity:1},{transform:"translate("+dx+"px,"+dy+"px) rotate("+(Math.random()*540-270)+"deg)",opacity:1,offset:.7},{transform:"translate("+dx*1.05+"px,"+(dy+H*.18)+"px) rotate("+(Math.random()*720-360)+"deg)",opacity:0}],{duration:900+Math.random()*500,delay:growEnd,easing:"cubic-bezier(.2,.7,.3,1)",fill:"forwards"});
     }
     setTimeout(function(){if(box.parentNode)box.parentNode.removeChild(box)},growEnd+2200);
   }catch(e){}
@@ -1276,6 +1411,7 @@ function edStatus(){
     :"This is a valid solution. Press Check uniqueness to see if it is the only one.";
 }
 function edDraw(){
+  TRAINS={};
   var S=ed.size,b=$("edboard");b.innerHTML="";
   edBind();edPrune();buildLinks();locked=edLocked();st=edSt;
   b.style.gridTemplateColumns="repeat("+S+",minmax(0,1fr)) minmax(2.2em,max-content)";b.style.setProperty("--cf",S>=6?"clamp(.75rem,3.6vw,1.15rem)":"");
