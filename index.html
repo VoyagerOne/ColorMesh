@@ -859,17 +859,19 @@ function hubMask(dirs,bend){
 }
 // Given blocks where a path starts or ends carry a train. Worked out from the level's solution.
 var TRAINS={},TRAINCACHE={};
-function trainGivens(L){
+function trainGivens(L,all){
   var sol=SOLS[L.title];if(!sol||!L.given)return{};
-  if(TRAINCACHE[L.title]&&TRAINCACHE[L.title].sol===sol)return TRAINCACHE[L.title].ends;
+  if(TRAINCACHE[L.title]&&TRAINCACHE[L.title].sol===sol)return TRAINCACHE[L.title][all?"full":"ends"];
   var given={};Object.keys(L.given).forEach(function(c){(L.given[c]||[]).forEach(function(q){given[q.join()]=1})});
-  var rows=sol.split("/"),M={r:["red"],b:["blue"],y:["yellow"],p:["red","blue"],o:["red","yellow"],g:["blue","yellow"],k:["red","blue","yellow"]},out={};
+  var rows=sol.split("/"),M={r:["red"],b:["blue"],y:["yellow"],p:["red","blue"],o:["red","yellow"],g:["blue","yellow"],k:["red","blue","yellow"]},out={},pairs=[];
   PRIMS.forEach(function(col){
     var cells=[];rows.forEach(function(row,r){for(var c=0;c<row.length;c++)if((M[row.charAt(c)]||[]).indexOf(col)>=0)cells.push([r,c])});
     if(cells.length<2)return;
     var path=hamPath(cells,true);if(!path)return;
     // one given end: a train. Both ends given: the train leaves the first (in reading order) for a station at the other.
-    var ends=[path[0],path[path.length-1]].sort(function(x,y){return x[0]-y[0]||x[1]-y[1]}).map(function(q){return q.join()}).filter(function(k){return given[k]});
+    var both=[path[0],path[path.length-1]].sort(function(x,y){return x[0]-y[0]||x[1]-y[1]}).map(function(q){return q.join()});
+    pairs.push(both);
+    var ends=both.filter(function(k){return given[k]});
     if(ends.length===1){if(!out[ends[0]])out[ends[0]]="train"}
     else if(ends.length===2){
       var a=ends[0],b=ends[1];
@@ -877,8 +879,17 @@ function trainGivens(L){
       if(!out[a])out[a]="train";if(!out[b])out[b]="station";
     }
   });
-  TRAINCACHE[L.title]={sol:sol,ends:out};
-  return out;
+  // Once solved, every path shows a train at one end and a station at the other; the given ones stay as they were.
+  var full={};Object.keys(out).forEach(function(k){full[k]=out[k]});
+  pairs.forEach(function(p){
+    var a=p[0],b=p[1];
+    if(full[a]&&full[b])return;
+    if(full[a])full[b]=full[a]==="train"?"station":"train";
+    else if(full[b])full[a]=full[b]==="train"?"station":"train";
+    else{full[a]="train";full[b]="station"}
+  });
+  TRAINCACHE[L.title]={sol:sol,ends:out,full:full};
+  return all?full:out;
 }
 // A locomotive seen head-on, so it does not give away which way the track leaves the station.
 var LOCO='<svg viewBox="0 0 24 24" width="100%" height="100%" aria-hidden="true"><rect x="9.5" y="1" width="5" height="4" rx="1" fill="#fff"/><path d="M5 7a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v10a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2z" fill="#fff"/><rect x="7.4" y="6.6" width="9.2" height="5" rx="1" fill="#1b2333"/><circle cx="12" cy="15.4" r="2" fill="#1b2333"/><path d="M8 19l-2.5 4M16 19l2.5 4M6.8 21.6h10.4" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg>';
@@ -905,15 +916,15 @@ function track(r,c,v){
   });
   if(arms.length)t.className+=" rail";
   // Given trains and stations keep their solid badge; every other block is drawn as a piece of track.
-  if(!(locked[r][c]&&TRAINS[r+","+c])){
+  if(!TRAINS[r+","+c]){
     var hub=hubMask(arms.map(function(x){return x.d}),bend);n.className+=" tp";n.style.webkitMaskImage=hub;n.style.maskImage=hub;
     if(v==="black")t.className+=" bkt";
   }
-  if(locked[r][c]){var g=document.createElement("i");g.style.backgroundColor="";if(TRAINS[r+","+c]){g.className="lc";g.innerHTML=TRAINS[r+","+c]==="station"?DEPOT:LOCO;t.className+=" hasloco"}else{g.className="pg";g.style.backgroundColor=HEX[v]}t.appendChild(g)}
+  if(locked[r][c]||TRAINS[r+","+c]){var g=document.createElement("i");if(TRAINS[r+","+c]){g.className="lc";g.innerHTML=TRAINS[r+","+c]==="station"?DEPOT:LOCO;t.className+=" hasloco"}else{g.className="pg";g.style.backgroundColor=HEX[v]}t.appendChild(g)}
   return t;
 }
 function drawBoard(){
-  var L=LEVELS[cur],s=L.size,b=$("board");b.innerHTML="";buildLinks();TRAINS=trainGivens(L);
+  var L=LEVELS[cur],s=L.size,b=$("board");b.innerHTML="";buildLinks();TRAINS=trainGivens(L,solved);
   b.style.gridTemplateColumns="repeat("+s+",minmax(0,1fr)) minmax(2.2em,max-content)";b.style.setProperty("--cf",s>=6?"clamp(.75rem,3.6vw,1.15rem)":"");
   for(var r=0;r<s;r++){
     for(var c=0;c<s;c++){
@@ -1353,6 +1364,7 @@ function showSolved(restored){
 function check(){
   if(!isSolved())return;
   solved=true;
+  drawBoard(); // every path end now shows its train or station
   if(!testing){doneSet[cur]=true;saveDone();sols[cur]=grid.map(function(row){return row.slice()});saveSols()}
   buzz();
   showSolved(false);
